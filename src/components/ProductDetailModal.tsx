@@ -428,44 +428,50 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         </div>
 
         {/* STICKY BOTTOM ACTION BAR (Always visible on mobile & desktop) */}
-        <div className="bg-white/95 backdrop-blur-md p-3.5 sm:p-4 border-t border-[#E8E2D8] flex items-center justify-between gap-3 shrink-0 pb-safe">
+        <div className="bg-white/95 backdrop-blur-md p-3 sm:p-4 border-t border-[#E8E2D8] flex items-center justify-between gap-2.5 sm:gap-4 shrink-0 pb-safe">
           <div className="shrink-0">
             <div className="text-[10px] text-stone-400 uppercase tracking-wider font-semibold">Toplam Fiyat</div>
-            <div className="text-base sm:text-xl font-extrabold text-[#1C1917]">
+            <div className="text-base sm:text-xl font-extrabold text-[#1C1917] leading-tight">
               {currentPrice.toLocaleString('tr-TR')} TL
             </div>
-            {isFreeShipping && (
-              <span className="text-[10px] text-emerald-700 font-semibold block leading-tight">
-                Ücretsiz Kargo
+            <div className="flex items-center gap-1 mt-0.5">
+              <span className="text-[9px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                🛡️ Havuz Korumalı
               </span>
-            )}
+              {isFreeShipping && (
+                <span className="text-[9px] sm:text-[10px] text-emerald-800 font-semibold hidden sm:inline">
+                  • Ücretsiz Kargo
+                </span>
+              )}
+            </div>
           </div>
 
-          <div className="flex-1 flex items-center gap-2 max-w-md">
+          <div className="flex-1 flex items-center gap-1.5 sm:gap-2 max-w-md justify-end">
             {onOpenMakeOffer && (
               <button
                 type="button"
                 onClick={() => onOpenMakeOffer(product)}
-                className="py-2.5 sm:py-3 px-3 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs shrink-0"
+                className="py-2.5 sm:py-3 px-2.5 sm:px-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs shrink-0"
                 title="Pazarlık Yap / Fiyat Teklifi Sun"
               >
-                <Tag className="w-4 h-4 text-amber-700 shrink-0" />
+                <Tag className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                 <span className="hidden sm:inline">Teklif Ver</span>
-                <span className="sm:hidden">Teklif</span>
+                <span className="sm:hidden text-[11px]">Teklif</span>
               </button>
             )}
 
             <button
               onClick={() => onAddToCart(product, selectedVariation)}
-              className="flex-1 py-2.5 sm:py-3 px-3 rounded-xl border-2 border-[#9E4424] text-[#9E4424] hover:bg-[#FAF5EE] active:scale-98 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              className="py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl border-2 border-[#9E4424] text-[#9E4424] hover:bg-[#FAF5EE] active:scale-98 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4 shrink-0" />
-              <span className="whitespace-nowrap">Sepete Ekle</span>
+              <span className="whitespace-nowrap hidden sm:inline">Sepete Ekle</span>
+              <span className="whitespace-nowrap sm:hidden text-[11px]">Sepet</span>
             </button>
 
             <button
               onClick={() => onBuyNow(product, selectedVariation)}
-              className="flex-1 py-2.5 sm:py-3 px-3 rounded-xl bg-[#9E4424] hover:bg-[#85361A] active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer"
+              className="flex-1 sm:flex-initial py-2.5 sm:py-3 px-4 sm:px-6 rounded-xl bg-[#9E4424] hover:bg-[#85361A] active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer"
             >
               <span className="whitespace-nowrap">Hemen Al</span>
             </button>

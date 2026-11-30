@@ -980,14 +980,14 @@ export default function App() {
                 </div>
               </section>
 
-              {/* 2. HIZLI KATEGORİ GEÇİŞ HAPLARI (ANINDA FİLTRELEME) */}
-              <div className="space-y-2">
+              {/* 2. HIZLI KATEGORİ GEÇİŞ HAPLARI (Masaüstü için anında filtreleme, mobilde üst barda zaten var) */}
+              <div className="hidden lg:block space-y-2">
                 <div className="flex items-center justify-between text-xs text-stone-500 px-1">
                   <span className="font-bold uppercase tracking-wider text-[#9E4424] text-[10px]">
                     Kategorilere Göre Keşfet
                   </span>
                   <span className="text-[11px]">
-                    Toplam {products.length} ürün listeleniyor
+                    Toplam {products.length} parça listeleniyor
                   </span>
                 </div>
 
@@ -1030,7 +1030,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 3. VİTRİNDEKİ ÜRÜNLER (TAM KATALOG - TÜM ÜRÜNLER KESİNTİSİZ LİSTELENİR) */}
+              {/* 3. VİTRİNDEKİ ÜRÜNLER (TAM KATALOG) */}
               <div id="vitrin-section" className="space-y-5 pt-2">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 pb-3 border-b border-[#E8E2D8]">
                   <div>
@@ -1038,7 +1038,7 @@ export default function App() {
                       Vitrindeki Parçalar
                     </h2>
                     <p className="text-xs text-stone-500 font-sans mt-0.5">
-                      Her kategoriden zengin seçki ({filteredProducts.length} ürün listeleniyor • Kural 2: En az 12 ürün şartı karşılandı)
+                      Her parçanın hikâyesi ve mühürlü hafıza pasaportu mevcuttur ({filteredProducts.length} ürün listeleniyor)
                     </p>
                   </div>
 

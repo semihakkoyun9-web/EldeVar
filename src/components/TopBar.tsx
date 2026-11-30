@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Bell, SlidersHorizontal, Plus, Heart, User, X } from 'lucide-react';
+import { Search, Bell, SlidersHorizontal, Heart, X, ShoppingBag } from 'lucide-react';
 import { ProductCategory, NotificationItem, AuthUser } from '../types';
 import { EldeVarSeal } from './EldeVarLogo';
 
@@ -33,12 +33,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   activeStoryFilter,
   onClearStoryFilter,
   onNavigateHome,
-  onOpenSellerModal,
   onNavigateFavorites,
-  onNavigateMenu,
-  onOpenMemoryBox,
   favoritesCount = 0,
-  currentUser,
   className = '',
 }) => {
   const [showNotifications, setShowNotifications] = useState(false);
@@ -57,7 +53,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className={`sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E8E2D8] text-[#1C1917] shadow-xs pt-safe ${className}`}>
-      {/* 1. ROW: BRAND LOGO & TOP ACTION ICONS */}
+      {/* 1. ROW: BRAND LOGO & TOP ACTION ICONS (Sleek, uncluttered, no duplicates with BottomNav) */}
       <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
         {/* Brand Logo */}
         <button
@@ -69,35 +65,28 @@ export const TopBar: React.FC<TopBarProps> = ({
           aria-label="Ana Sayfaya Git"
         >
           <div className="shrink-0">
-            <EldeVarSeal size={30} />
+            <EldeVarSeal size={32} />
           </div>
-          <span className="text-xl font-serif font-black tracking-tight text-[#1C1917] leading-none">
-            EldeVarmı?
-          </span>
+          <div className="flex flex-col">
+            <span className="text-xl font-serif font-black tracking-tight text-[#1C1917] leading-none">
+              EldeVarmı?
+            </span>
+            <span className="text-[9px] text-stone-500 font-sans tracking-tight">
+              Eski hikâyeler yeni sahibiyle
+            </span>
+          </div>
         </button>
 
-        {/* Action Buttons: Sell, Favorites, Notifications, Profile */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Quick Sell Button */}
-          {onOpenSellerModal && (
-            <button
-              onClick={onOpenSellerModal}
-              className="flex items-center gap-1 bg-[#9E4424] hover:bg-[#85361A] text-white px-2.5 py-1.5 rounded-full font-bold text-xs shadow-xs active:scale-95 transition-all cursor-pointer"
-              title="Ücretsiz İlan Ver"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span className="font-sans text-[11px] font-bold">Sat</span>
-            </button>
-          )}
-
+        {/* Action Buttons: Only Favorites & Notifications (Sell & Profile belong to BottomNav) */}
+        <div className="flex items-center gap-2">
           {/* Favorites Button */}
           {onNavigateFavorites && (
             <button
               onClick={onNavigateFavorites}
-              className="relative p-2 rounded-full bg-[#FAF8F5] active:bg-[#F2ECE1] border border-[#E4DDCF] text-stone-700 transition-colors"
+              className="relative p-2 rounded-full bg-[#FAF8F5] active:bg-[#F2ECE1] border border-[#E4DDCF] text-stone-700 transition-colors cursor-pointer"
               aria-label="Favorilerim"
             >
-              <Heart className="w-4 h-4" />
+              <Heart className="w-4 h-4 text-stone-700" />
               {favoritesCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-rose-500 text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white">
                   {favoritesCount}
@@ -106,26 +95,14 @@ export const TopBar: React.FC<TopBarProps> = ({
             </button>
           )}
 
-          {/* Keepsake Memory Box Button */}
-          {onOpenMemoryBox && (
-            <button
-              onClick={onOpenMemoryBox}
-              className="p-1.5 sm:p-2 rounded-full bg-[#FAF3EB] hover:bg-[#F3E5D3] border border-[#EBD4BF] text-stone-700 transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
-              title="Eşya Hatıra Kutusu"
-              aria-label="Hatıra Kutusu"
-            >
-              <span className="text-sm">🧳</span>
-            </button>
-          )}
-
           {/* Notifications Button */}
           <div className="relative">
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 rounded-full bg-[#FAF8F5] active:bg-[#F2ECE1] border border-[#E4DDCF] text-stone-700 transition-colors"
+              className="relative p-2 rounded-full bg-[#FAF8F5] active:bg-[#F2ECE1] border border-[#E4DDCF] text-stone-700 transition-colors cursor-pointer"
               aria-label="Bildirimler"
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="w-4 h-4 text-stone-700" />
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-[#9E4424] text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white">
                   {unreadCount}
@@ -163,7 +140,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <div className="mt-2 pt-2 border-t border-stone-100 text-center">
                   <button
                     onClick={() => setShowNotifications(false)}
-                    className="text-[#9E4424] hover:underline text-[11px] font-semibold"
+                    className="text-[#9E4424] hover:underline text-[11px] font-semibold cursor-pointer"
                   >
                     Kapat
                   </button>
@@ -171,24 +148,6 @@ export const TopBar: React.FC<TopBarProps> = ({
               </div>
             )}
           </div>
-
-          {/* User Profile Avatar */}
-          {onNavigateMenu && (
-            <button
-              onClick={onNavigateMenu}
-              className="p-1 rounded-full bg-[#FAF3EB] border border-[#EBD7BF] text-[#9E4424] active:scale-95 transition-all w-8 h-8 flex items-center justify-center overflow-hidden"
-              aria-label="Profil ve Hesabım"
-              title={currentUser ? currentUser.name : 'Giriş Yap'}
-            >
-              {currentUser?.avatar ? (
-                <img src={currentUser.avatar} alt="" className="w-full h-full object-cover" />
-              ) : currentUser ? (
-                <span className="font-serif font-bold text-xs">{currentUser.name.charAt(0)}</span>
-              ) : (
-                <User className="w-4 h-4" />
-              )}
-            </button>
-          )}
         </div>
       </div>
 
@@ -206,7 +165,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           {searchQuery && (
             <button
               onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-0.5 text-xs font-bold"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-0.5 text-xs font-bold cursor-pointer"
               aria-label="Aramayı Temizle"
             >
               <X className="w-3.5 h-3.5" />
@@ -217,7 +176,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* Filter Trigger Button */}
         <button
           onClick={onOpenCategoriesModal}
-          className="shrink-0 p-2 rounded-full bg-[#FAF5EE] active:bg-[#F0E6D8] text-[#9E4424] border border-[#E7D7C1] shadow-2xs transition-colors"
+          className="shrink-0 p-2 rounded-full bg-[#FAF5EE] active:bg-[#F0E6D8] text-[#9E4424] border border-[#E7D7C1] shadow-2xs transition-colors cursor-pointer"
           title="Filtreler ve Kategoriler"
           aria-label="Filtreleri Aç"
         >

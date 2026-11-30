@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Heart, ShoppingBag, Leaf, MapPin, Feather, Sparkles, BookOpen, ShieldCheck } from 'lucide-react';
+import { Heart, ShoppingBag, Leaf, MapPin, Feather, BookOpen } from 'lucide-react';
 import { Product } from '../types';
 import { FREE_SHIPPING_THRESHOLD } from '../data/mockData';
 import { ConditionKey, CONDITION_THEMES, resolveConditionKey } from '../utils/conditionTheme';
@@ -25,7 +25,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onToggleFavorite,
   onSelectProduct,
   onQuickAddToCart,
-  onOpenPassport,
   activeConditionFilter,
 }) => {
   const isFreeShipping = product.price >= FREE_SHIPPING_THRESHOLD;
@@ -33,7 +32,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const theme = CONDITION_THEMES[conditionKey];
   const isHighlighted = activeConditionFilter === conditionKey;
 
-  // Dynamic frame color based on condition as explicitly requested
+  // Dynamic frame color based on condition as requested by UVP & Strategy
   const frameBorderClass = isHighlighted
     ? `${theme.borderClass} ring-3 ${theme.borderClass.replace('border-', 'ring-')}/40 shadow-md`
     : `${theme.borderClass} border-2 hover:shadow-md hover:ring-2 hover:${theme.borderClass.replace('border-', 'ring-')}/25`;
@@ -56,7 +55,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           loading="lazy"
         />
 
-        {/* Top-Left: Condition Color Pill (Compact on mobile) */}
+        {/* Top-Left: Condition Color Pill & Story Era Seal */}
         <div className="absolute top-2 left-2 flex flex-col gap-1 items-start z-10 max-w-[calc(100%-42px)]">
           <span
             className={`text-[9px] sm:text-[10px] font-bold tracking-tight px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full ${theme.badgeBgClass} ${theme.badgeTextClass} border ${theme.badgeBorderClass} shadow-xs flex items-center gap-1 sm:gap-1.5 backdrop-blur-xs truncate max-w-full`}
@@ -65,7 +64,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span className="truncate">{theme.label}</span>
           </span>
 
-          {/* Story Era Seal */}
           {product.story && (
             <span className="text-[9px] sm:text-[10px] font-medium tracking-tight px-1.5 py-0.5 sm:px-2 rounded-full bg-[#1C1917]/80 backdrop-blur-xs text-[#F5EDE1] border border-white/20 flex items-center gap-1 shadow-xs truncate max-w-full">
               <Feather className="w-2.5 h-2.5 text-[#E69C24] shrink-0" />
@@ -80,7 +78,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             e.stopPropagation();
             onToggleFavorite(product.id);
           }}
-          className={`absolute top-2 right-2 p-1.5 sm:p-2 rounded-full backdrop-blur-md transition-all shadow-xs z-20 cursor-pointer ${
+          className={`absolute top-2 right-2 p-1.5 sm:p-2 rounded-full backdrop-blur-md transition-all shadow-xs z-20 cursor-pointer active:scale-90 ${
             isFavorite
               ? 'bg-white text-rose-500'
               : 'bg-white/90 text-stone-600 hover:bg-white hover:text-stone-900'
@@ -104,8 +102,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      {/* Product Content Details */}
-      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between">
+      {/* Product Content Details (Progressive Disclosure - Cleaned of visual noise) */}
+      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between cursor-pointer" onClick={() => onSelectProduct(product)}>
         <div>
           {/* Brand & Origin City */}
           <div className="flex items-center justify-between text-[11px] sm:text-xs text-stone-500 mb-1">
@@ -120,47 +118,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {/* Title */}
           <h3
-            onClick={() => onSelectProduct(product)}
-            className="text-[#1C1917] font-medium text-xs sm:text-sm line-clamp-2 hover:text-[#9E4424] cursor-pointer transition-colors leading-snug font-serif"
+            className="text-[#1C1917] font-medium text-xs sm:text-sm line-clamp-2 group-hover:text-[#9E4424] transition-colors leading-snug font-serif"
           >
             {product.title}
           </h3>
 
-          {/* Condition Accuracy Badge & Offer note */}
-          <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/80">
-              <ShieldCheck className="w-2.5 h-2.5 text-emerald-600 shrink-0" />
-              <span>%{product.seller.conditionAccuracyRate || 99} Kondisyon Doğruluğu</span>
-            </span>
-            <span className="text-[9px] font-semibold text-amber-900 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-              💬 Teklife Açık
-            </span>
-            {product.conditionChecklist?.hasFlaws && (
-              <span className="text-[9px] font-medium text-amber-800 bg-amber-50 px-1 py-0.5 rounded border border-amber-200">
-                Kusur İlanda Belirtildi
-              </span>
-            )}
-          </div>
-
-          {/* Evocative Memory Quote */}
+          {/* Passport / Story Micro Badge */}
           {product.story && (
-            <p className="mt-1.5 text-[10px] sm:text-[11px] text-stone-600 italic line-clamp-1 sm:line-clamp-2 leading-relaxed bg-[#FAF8F5] p-1.5 sm:p-2 rounded-lg border border-[#EDE7DD]">
-              "{product.story.memoryQuote}"
-            </p>
-          )}
-
-          {/* Signature Feature Button: Hafıza Pasaportunu Gör */}
-          {onOpenPassport && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenPassport(product);
-              }}
-              className="mt-2 w-full inline-flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg text-[10px] font-semibold text-[#8C3F23] bg-[#FAF3EB] hover:bg-[#F3E5D3] border border-[#EBD4BF] transition-colors cursor-pointer group truncate"
-            >
-              <BookOpen className="w-3 h-3 text-[#9E4424] group-hover:scale-110 transition-transform shrink-0" />
-              <span className="truncate">Hafıza Pasaportu ({product.passportCode || `EV-${product.id.slice(0, 4)}`})</span>
-            </button>
+            <div className="mt-1.5 inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-medium text-[#8C3F23] bg-[#FAF3EB] px-2 py-0.5 rounded-full border border-[#EBD4BF]">
+              <BookOpen className="w-2.5 h-2.5 text-[#9E4424] shrink-0" />
+              <span>Hatıra Pasaportlu</span>
+            </div>
           )}
         </div>
 
@@ -178,20 +146,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               )}
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
-              {isFreeShipping && (
+              {isFreeShipping ? (
                 <span className="text-[9px] text-emerald-700 font-semibold truncate">
                   Ücretsiz Kargo
                 </span>
+              ) : (
+                <span className="text-[9px] text-stone-400 truncate">
+                  +Kargo
+                </span>
               )}
               <span className="text-[9px] text-stone-500 font-medium truncate">
-                • Stok: {product.stock || 1} Adet
+                • 1 Adet
               </span>
             </div>
           </div>
 
           <button
-            onClick={() => onQuickAddToCart(product)}
-            className="p-2 sm:p-2.5 rounded-xl bg-[#2A241F] hover:bg-[#9E4424] active:scale-95 text-white transition-all shadow-2xs shrink-0 cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickAddToCart(product);
+            }}
+            className="p-2 sm:p-2.5 rounded-xl bg-[#2A241F] hover:bg-[#9E4424] active:scale-90 text-white transition-all shadow-2xs shrink-0 cursor-pointer"
             title="Sepete Ekle"
             aria-label="Sepete Ekle"
           >
