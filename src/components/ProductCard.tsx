@@ -27,15 +27,37 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onQuickAddToCart,
   activeConditionFilter,
 }) => {
-  const isFreeShipping = product.price >= FREE_SHIPPING_THRESHOLD;
+  if (!product) return null;
+
+  const price = typeof product.price === 'number' ? product.price : 0;
+  const isFreeShipping = price >= FREE_SHIPPING_THRESHOLD;
+  
+  // Safe condition theme resolution
   const conditionKey = product.conditionType || resolveConditionKey(product.condition);
-  const theme = CONDITION_THEMES[conditionKey];
+  const theme = CONDITION_THEMES[conditionKey] || CONDITION_THEMES['az_kullanilmis'] || {
+    borderClass: 'border-stone-300',
+    badgeBgClass: 'bg-stone-100',
+    badgeTextClass: 'text-stone-800',
+    badgeBorderClass: 'border-stone-200',
+    hexColor: '#78716c',
+    label: 'İkinci El',
+  };
+
   const isHighlighted = activeConditionFilter === conditionKey;
 
-  // Dynamic frame color based on condition as requested by UVP & Strategy
   const frameBorderClass = isHighlighted
-    ? `${theme.borderClass} ring-3 ${theme.borderClass.replace('border-', 'ring-')}/40 shadow-md`
+    ? `${theme.borderClass} ring-3 ring-[#9E4424]/40 shadow-md`
     : `${theme.borderClass} border-2 hover:shadow-lg hover:border-[#9E4424]`;
+
+  const coverImage = (product.images && product.images.length > 0 && product.images[0])
+    ? product.images[0]
+    : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
+
+  const locationText = product.story?.originCity
+    ? product.story.originCity.split('→')[0].trim()
+    : (product.seller?.location ? product.seller.location.split(',')[0].trim() : 'Türkiye');
+
+  const co2Kg = product.ecoSavings?.co2Kg ?? 2.4;
 
   return (
     <article
@@ -48,8 +70,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         onClick={() => onSelectProduct(product)}
       >
         <img
-          src={product.images[0]}
-          alt={product.title}
+          src={coverImage}
+          alt={product.title || 'Ürün'}
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
           loading="lazy"
@@ -64,7 +86,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span className="truncate">{theme.label}</span>
           </span>
 
-          {product.story && (
+          {product.story?.eraOrYear && (
             <span className="text-[9px] sm:text-[11px] font-semibold tracking-tight px-2 py-0.5 rounded-full bg-[#1C1917]/85 backdrop-blur-xs text-[#F5EDE1] border border-white/20 flex items-center gap-1 shadow-xs truncate max-w-full">
               <Feather className="w-3 h-3 text-[#E69C24] shrink-0" />
               <span className="truncate">{product.story.eraOrYear}</span>
@@ -92,7 +114,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] sm:text-xs bg-white/95 backdrop-blur-md text-stone-800 px-2.5 py-1 rounded-xl border border-stone-200/90 shadow-2xs">
           <span className="flex items-center gap-1 text-emerald-800 font-bold truncate">
             <Leaf className="w-3 h-3 text-emerald-600 shrink-0" />
-            <span>{product.ecoSavings.co2Kg} kg CO₂</span>
+            <span>{co2Kg} kg CO₂</span>
           </span>
           {product.size && (
             <span className="font-bold text-stone-800 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200 shrink-0 ml-1">
@@ -102,17 +124,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      {/* Product Content Details (Crisp E-Commerce Typography) */}
+      {/* Product Content Details */}
       <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between cursor-pointer" onClick={() => onSelectProduct(product)}>
         <div className="space-y-1.5">
           {/* Brand & Origin City */}
           <div className="flex items-center justify-between text-xs text-stone-500">
             <span className="font-bold text-[#8C3F23] tracking-wider uppercase text-[11px] sm:text-xs truncate max-w-[65%]">
-              {product.brand}
+              {product.brand || 'Özel Parça'}
             </span>
             <span className="text-[11px] sm:text-xs text-stone-500 flex items-center gap-0.5 truncate max-w-[35%]">
               <MapPin className="w-3 h-3 text-stone-400 shrink-0" />
-              <span className="truncate">{product.story ? product.story.originCity.split('→')[0].trim() : product.seller.location.split(',')[0]}</span>
+              <span className="truncate">{locationText}</span>
             </span>
           </div>
 
@@ -120,7 +142,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <h3
             className="text-stone-900 font-serif font-bold text-xs sm:text-sm line-clamp-2 group-hover:text-[#9E4424] transition-colors leading-snug"
           >
-            {product.title}
+            {product.title || 'İkinci El Ürün'}
           </h3>
 
           {/* Passport / Story Badge */}
@@ -132,14 +154,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        {/* Price & Add to Cart (E-Commerce CTA) */}
+        {/* Price & Add to Cart */}
         <div className="pt-3 border-t border-[#F0EBE1] flex items-center justify-between gap-2 mt-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="text-base sm:text-lg font-black text-stone-900 whitespace-nowrap">
-                {product.price.toLocaleString('tr-TR')} TL
+                {price.toLocaleString('tr-TR')} TL
               </span>
-              {product.originalPrice && (
+              {typeof product.originalPrice === 'number' && product.originalPrice > price && (
                 <span className="text-xs text-stone-400 line-through whitespace-nowrap">
                   {product.originalPrice.toLocaleString('tr-TR')} TL
                 </span>
