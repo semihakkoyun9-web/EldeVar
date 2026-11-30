@@ -776,231 +776,91 @@ export default function App() {
         {activeTab === 'home' && (
           <div>
             {/* ========================================================= */}
-            {/* A. DESKTOP WEB HOMEPAGE (GENİŞ & FERAH DOLAP / ELDEVAR DÜZENİ) */}
-            {/* Filtreler ana sayfada YOKTUR; Kategoriler butonuna basınca gidecektir */}
+            {/* A. E-COMMERCE ANASAYFA (SADE, HIZLI & ÜRÜN ODAKLI) */}
             {/* ========================================================= */}
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-8 sm:space-y-12">
-              {/* 1. EDITORIAL HERO WITH LIVING HISTORY SHOWCASE CARD */}
-              <section className="bg-gradient-to-br from-[#FAF5EE] via-[#FDFBF7] to-[#F5ECE0] rounded-3xl border border-[#E8DEC8] p-5 sm:p-8 xl:p-10 shadow-xs relative overflow-hidden">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-                  {/* Sol: Manşet & Felsefe */}
-                  <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#E2DBD0] text-[#9E4424] text-xs font-bold uppercase tracking-wider shadow-2xs">
-                      <span className="w-2 h-2 rounded-full bg-[#9E4424]" />
-                      <span>Sürdürülebilir İkinci El & Hafıza Döngüsü</span>
+            <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-6 sm:space-y-8">
+              
+              {/* 1. KOMPAKT & ŞIK E-TİCARET KARŞILAMA BANNERI */}
+              <section className="bg-gradient-to-r from-[#FAF5EE] via-[#FDFBF7] to-[#F5ECE0] rounded-2xl sm:rounded-3xl border border-[#E8DEC8] p-4 sm:p-6 shadow-2xs relative overflow-hidden">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-2 max-w-2xl">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border border-[#E2DBD0] text-[#9E4424] text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-2xs">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#9E4424]" />
+                      <span>Güvenli & Hikâyeli İkinci El Pazaryeri</span>
                     </div>
 
-                    <div className="space-y-3">
-                      <h1 className="text-3xl xl:text-5xl font-serif font-black text-[#1C1917] tracking-tight leading-[1.15]">
-                        "Eski hikâyeler yeni sahibiyle canlanıyor."
-                      </h1>
-                      <p className="text-sm xl:text-base text-stone-600 leading-relaxed font-sans max-w-xl">
-                        Tüketim çağının seri üretim nesneleri yerine, özenle korunmuş ve ruhu olan eşyaları buluşturuyoruz. EldeVar'da her parça, önceki sahibinin hatıra mektubu ve mum mühürlü hafıza pasaportuyla kapınıza gelir.
-                      </p>
-                    </div>
-
-                    {/* Ana Butonlar */}
-                    <div className="flex items-center gap-3.5 pt-1">
-                      <button
-                        onClick={() => setActiveTab('categories')}
-                        className="px-6 py-3.5 rounded-full bg-[#9E4424] hover:bg-[#85361A] text-white font-bold text-xs xl:text-sm shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer flex items-center gap-2"
-                      >
-                        <span>Koleksiyonu Keşfet</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        onClick={() => setActiveTab('wanted')}
-                        className="px-5 py-3.5 rounded-full bg-white hover:bg-stone-50 border border-[#DFCBB6] text-[#8C3F23] font-bold text-xs xl:text-sm shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-2"
-                      >
-                        <Search className="w-4 h-4 text-[#9E4424]" />
-                        <span>Bunu Arıyorum İlanı Aç</span>
-                      </button>
-                    </div>
-
-                    {/* 3 Güven Rozeti */}
-                    <div className="grid grid-cols-3 gap-3 pt-6 border-t border-[#E8DACB]/80 max-w-lg">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm font-bold shadow-2xs shrink-0">
-                          🍃
-                        </span>
-                        <div>
-                          <div className="font-bold text-xs text-stone-900">1.850+ kg</div>
-                          <div className="text-[11px] text-stone-500">CO₂ Tasarrufu</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center text-sm font-bold shadow-2xs shrink-0">
-                          📜
-                        </span>
-                        <div>
-                          <div className="font-bold text-xs text-stone-900">Mum Mühürlü</div>
-                          <div className="text-[11px] text-stone-500">Hatıra Zarfı</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-xl bg-[#FAF0E6] text-[#9E4424] flex items-center justify-center text-sm font-bold shadow-2xs shrink-0">
-                          🛡️
-                        </span>
-                        <div>
-                          <div className="font-bold text-xs text-stone-900">%100 Güvenli</div>
-                          <div className="text-[11px] text-stone-500">Havuz Hesap</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Sağ: Seçkin Hikâye Örneği Vitrin Kartı */}
-                  <div className="lg:col-span-5">
-                    {INITIAL_PRODUCTS[0] && (
-                      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#E5DAC8] shadow-md hover:shadow-xl transition-all relative overflow-hidden group">
-                        <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-stone-100 border border-[#E8DEC8]">
-                          <img
-                            src={INITIAL_PRODUCTS[0].images[0]}
-                            alt={INITIAL_PRODUCTS[0].title}
-                            className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
-                          />
-                          <div className="absolute top-2.5 left-2.5">
-                            <span className="px-2.5 py-1 rounded-full bg-[#1C1917]/85 backdrop-blur-xs text-[#FAF5ED] border border-white/20 text-[10px] sm:text-[11px] font-bold flex items-center gap-1 shadow-sm">
-                              <Feather className="w-3 h-3 text-amber-400" />
-                              <span>{INITIAL_PRODUCTS[0].story?.travelBadge || "1994 Kadıköy Klasiği"}</span>
-                            </span>
-                          </div>
-                          <div className="absolute top-2.5 right-2.5">
-                            <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#9E4424] border border-[#E8DEC8] text-xs font-extrabold shadow-2xs">
-                              {INITIAL_PRODUCTS[0].price.toLocaleString('tr-TR')} TL
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="pt-3 sm:pt-4 space-y-2">
-                          <div className="flex items-center justify-between text-xs text-stone-500">
-                            <span className="font-bold uppercase tracking-wider text-[#9E4424] text-[10px]">
-                              {INITIAL_PRODUCTS[0].brand} • {INITIAL_PRODUCTS[0].categoryLabel}
-                            </span>
-                            <span className="text-[11px]">{INITIAL_PRODUCTS[0].story?.originCity}</span>
-                          </div>
-                          <h3 className="font-serif font-bold text-sm sm:text-base text-stone-900 line-clamp-1">
-                            {INITIAL_PRODUCTS[0].title}
-                          </h3>
-                          {INITIAL_PRODUCTS[0].story && (
-                            <p className="text-xs text-stone-600 italic line-clamp-2 bg-[#FAF8F5] p-2.5 rounded-xl border border-[#F0EAE1]">
-                              "{INITIAL_PRODUCTS[0].story.memoryQuote}"
-                            </p>
-                          )}
-                          <div className="pt-2 flex items-center gap-2">
-                            <button
-                              onClick={() => setSelectedPassportProduct(INITIAL_PRODUCTS[0])}
-                              className="flex-1 py-2 sm:py-2.5 px-3 rounded-xl bg-[#FAF4ED] hover:bg-[#F3E7D7] border border-[#DFCBB6] text-[#8C3F23] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                            >
-                              <BookOpen className="w-3.5 h-3.5 text-[#9E4424]" />
-                              <span>Hafıza Pasaportunu Gör</span>
-                            </button>
-                            <button
-                              onClick={() => setSelectedProduct(INITIAL_PRODUCTS[0])}
-                              className="py-2 sm:py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-[#9E4424] text-white font-bold text-xs transition-colors cursor-pointer"
-                            >
-                              İncele
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </section>
-
-              {/* 2. DEDICATED "BUNU ARIYORUM" DEMAND BAR (Temiz, Canlı & Prestijli) */}
-              <section className="bg-white rounded-3xl p-6 xl:p-8 border border-[#E8E2D8] shadow-2xs space-y-5">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-black uppercase tracking-wider text-[#9E4424] bg-[#FAF3E8] px-2.5 py-0.5 rounded-full border border-[#EBD6C3]">
-                        Bunu Arıyorum
-                      </span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span className="text-xs font-bold text-emerald-700">Canlı Talep Ağı</span>
-                    </div>
-                    <h2 className="text-xl xl:text-2xl font-serif font-black text-stone-900">
-                      Evinde sakladığın eşyayı arayanlar var
-                    </h2>
-                    <p className="text-xs text-stone-500">
-                      Alıcılar aradıkları kriterleri ve bütçelerini ilan etti. Elinde olanlar güvenli chat üzerinden anında teklif veriyor.
+                    <h1 className="text-xl sm:text-2xl lg:text-3xl font-serif font-black text-[#1C1917] tracking-tight leading-snug">
+                      Eski hikâyeler yeni sahipleriyle canlanıyor
+                    </h1>
+                    <p className="text-xs sm:text-sm text-stone-600 font-sans leading-relaxed">
+                      Mum mühürlü hafıza pasaportu ve %100 havuz hesap güvencesiyle seçkin ikinci el & vintage eşyaları keşfedin veya dolabınızdakileri kolayca ilana koyun.
                     </p>
+
+                    {/* 3 Güven Rozeti (Kompakt Mikro Bar) */}
+                    <div className="flex items-center gap-2 sm:gap-3 pt-1 flex-wrap text-[11px] sm:text-xs text-stone-700 font-semibold">
+                      <span className="inline-flex items-center gap-1.5 bg-white/90 px-2.5 py-1 rounded-lg border border-[#E8DACB]">
+                        🛡️ <strong>%100 Güvenli Havuz Hesap</strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 bg-white/90 px-2.5 py-1 rounded-lg border border-[#E8DACB]">
+                        📜 <strong>Mum Mühürlü Hatıra Zarfı</strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 bg-white/90 px-2.5 py-1 rounded-lg border border-[#E8DACB]">
+                        🍃 <strong>1.850+ kg CO₂ Tasarrufu</strong>
+                      </span>
+                    </div>
                   </div>
 
-                  <button
-                    onClick={() => setActiveTab('wanted')}
-                    className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-[#9E4424] hover:text-[#85361A] bg-[#FAF4ED] hover:bg-[#F4ECE0] border border-[#E7D7C1] px-4 py-2.5 rounded-full transition-all cursor-pointer shadow-2xs"
-                  >
-                    <span>Tüm Talepleri Gör & İlan Aç</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* 3 Örnek Talep Kartı */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {wantedItems.slice(0, 3).map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => setActiveTab('wanted')}
-                      className="p-4 rounded-2xl border border-[#EFE8DD] bg-[#FAF8F5] hover:bg-[#FAF4ED] hover:border-[#DFCBB6] transition-all cursor-pointer group flex flex-col justify-between"
+                  {/* Hızlı Aksiyon Butonları */}
+                  <div className="flex sm:flex-col lg:flex-row items-center gap-2 sm:gap-2.5 shrink-0 pt-2 sm:pt-0">
+                    <button
+                      onClick={handleOpenSellerModalGuarded}
+                      className="flex-1 sm:flex-initial px-5 py-2.5 sm:py-3 rounded-full bg-[#9E4424] hover:bg-[#85361A] text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-[11px] text-stone-400">
-                          <span className="font-semibold text-[#8C3F23]">{item.categoryLabel}</span>
-                          <span className="px-2 py-0.5 rounded-full bg-white border border-[#EAE4D9] text-stone-600 font-bold">
-                            {item.offersCount} Teklif
-                          </span>
-                        </div>
-                        <h4 className="font-serif font-bold text-stone-900 text-sm group-hover:text-[#9E4424] transition-colors line-clamp-1">
-                          {item.title}
-                        </h4>
-                        <p className="text-xs text-stone-600 line-clamp-2 italic">
-                          "{item.storyWhy}"
-                        </p>
-                      </div>
+                      <Plus className="w-4 h-4 stroke-[2.5]" />
+                      <span>Ücretsiz İlan Ver</span>
+                    </button>
 
-                      <div className="mt-4 pt-3 border-t border-[#EDE5D8] flex items-center justify-between text-xs">
-                        <div>
-                          <span className="text-[10px] text-stone-400 block">Hedef Bütçe:</span>
-                          <span className="font-extrabold text-stone-900">
-                            {item.targetBudgetMin.toLocaleString('tr-TR')} - {item.targetBudgetMax.toLocaleString('tr-TR')} TL
-                          </span>
-                        </div>
-                        <span className="font-bold text-[#9E4424] text-[11px] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-                          <span>Bende Var!</span>
-                          <ChevronRight className="w-3 h-3" />
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    <button
+                      onClick={() => setActiveTab('wanted')}
+                      className="flex-1 sm:flex-initial px-4 py-2.5 sm:py-3 rounded-full bg-white hover:bg-stone-50 border border-[#DFCBB6] text-[#8C3F23] font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <Search className="w-4 h-4 text-[#9E4424]" />
+                      <span>Bunu Arıyorum</span>
+                    </button>
+                  </div>
                 </div>
               </section>
 
-              {/* 2. HIZLI KATEGORİ GEÇİŞ HAPLARI (Masaüstü için anında filtreleme, mobilde üst barda zaten var) */}
-              <div className="hidden lg:block space-y-2">
+              {/* 2. HIZLI E-TİCARET KATEGORİ GEÇİŞLERİ (GİREN KİŞİ ARADIĞINI HEMEN BULSUN) */}
+              <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs text-stone-500 px-1">
-                  <span className="font-bold uppercase tracking-wider text-[#9E4424] text-[10px]">
+                  <span className="font-bold uppercase tracking-wider text-[#9E4424] text-[11px] sm:text-xs">
                     Kategorilere Göre Keşfet
                   </span>
-                  <span className="text-[11px]">
-                    Toplam {products.length} parça listeleniyor
+                  <span className="text-[11px] text-stone-500">
+                    {standardFilters.category !== 'all' ? (
+                      <button 
+                        onClick={() => setStandardFilters(prev => ({ ...prev, category: 'all' }))}
+                        className="text-[#9E4424] font-bold hover:underline cursor-pointer"
+                      >
+                        Tüm Kategorileri Göster ({products.length})
+                      </button>
+                    ) : (
+                      `Toplam ${products.length} ürün listeleniyor`
+                    )}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                   {[
-                    { id: 'all', label: 'Tümü', count: products.length },
-                    { id: 'kadin', label: '👗 Kadın Giyim', count: products.filter(p => p.category === 'kadin').length },
-                    { id: 'erkek', label: '👔 Erkek Giyim', count: products.filter(p => p.category === 'erkek').length },
-                    { id: 'canta_aksesuar', label: '👜 Çanta & Aksesuar', count: products.filter(p => p.category === 'canta_aksesuar').length },
-                    { id: 'elektronik', label: '📷 Teknoloji & Analog', count: products.filter(p => p.category === 'elektronik').length },
-                    { id: 'ev_yasam', label: '🛋️ Ev & Yaşam & Antika', count: products.filter(p => p.category === 'ev_yasam').length },
-                    { id: 'ayakkabi', label: '👟 Ayakkabı', count: products.filter(p => p.category === 'ayakkabi').length },
-                    { id: 'cocuk', label: '🧸 Çocuk & Bebek', count: products.filter(p => p.category === 'cocuk').length },
+                    { id: 'all', label: 'Tümü', icon: '✨', count: products.length },
+                    { id: 'kadin', label: 'Kadın Giyim', icon: '👗', count: products.filter(p => p.category === 'kadin').length },
+                    { id: 'erkek', label: 'Erkek Giyim', icon: '👔', count: products.filter(p => p.category === 'erkek').length },
+                    { id: 'canta_aksesuar', label: 'Çanta & Aksesuar', icon: '👜', count: products.filter(p => p.category === 'canta_aksesuar').length },
+                    { id: 'ayakkabi', label: 'Ayakkabı', icon: '👟', count: products.filter(p => p.category === 'ayakkabi').length },
+                    { id: 'elektronik', label: 'Teknoloji & Analog', icon: '📷', count: products.filter(p => p.category === 'elektronik').length },
+                    { id: 'ev_yasam', label: 'Ev & Antika', icon: '🛋️', count: products.filter(p => p.category === 'ev_yasam').length },
+                    { id: 'cocuk', label: 'Çocuk & Bebek', icon: '🧸', count: products.filter(p => p.category === 'cocuk').length },
                   ].map((catItem) => {
                     const isSelected = standardFilters.category === catItem.id;
                     return (
@@ -1012,14 +872,15 @@ export default function App() {
                             category: catItem.id as any,
                           }));
                         }}
-                        className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
+                        className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
                           isSelected
-                            ? 'bg-[#9E4424] text-white shadow-xs'
+                            ? 'bg-[#9E4424] text-white shadow-xs scale-102'
                             : 'bg-white hover:bg-[#FAF4ED] text-stone-700 border border-[#E8DEC8] hover:border-[#9E4424]'
                         }`}
                       >
+                        <span>{catItem.icon}</span>
                         <span>{catItem.label}</span>
-                        <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                        <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-sans ${
                           isSelected ? 'bg-white/25 text-white' : 'bg-stone-100 text-stone-600'
                         }`}>
                           {catItem.count}
@@ -1030,35 +891,37 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 3. VİTRİNDEKİ ÜRÜNLER (TAM KATALOG) */}
-              <div id="vitrin-section" className="space-y-5 pt-2">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 pb-3 border-b border-[#E8E2D8]">
-                  <div>
+              {/* 3. VİTRİNDEKİ ÜRÜNLER (DOĞRUDAN İLK EKRANDA GÖRÜNÜR) */}
+              <div id="vitrin-section" className="space-y-4 pt-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E8E2D8]">
+                  <div className="flex items-center gap-2">
                     <h2 className="text-xl sm:text-2xl font-serif font-black text-stone-900 tracking-tight">
-                      Vitrindeki Parçalar
+                      {standardFilters.category === 'all' 
+                        ? 'Vitrindeki Parçalar' 
+                        : `${products.find(p => p.category === standardFilters.category)?.categoryLabel || 'Kategori'} Parçaları`}
                     </h2>
-                    <p className="text-xs text-stone-500 font-sans mt-0.5">
-                      Her parçanın hikâyesi ve mühürlü hafıza pasaportu mevcuttur ({filteredProducts.length} ürün listeleniyor)
-                    </p>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FAF3EB] text-[#8C3F23] text-xs font-extrabold border border-[#EBD4BF]">
+                      {filteredProducts.length} Ürün
+                    </span>
                   </div>
 
                   {/* Kondisyon Çerçeve Hapları */}
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                     {[
                       { id: 'all', label: 'Tüm Kondisyonlar' },
                       { id: 'yeni_gibi', label: '🟢 Kusursuz' },
-                      { id: 'az_kullanilmis', label: '🟡 Az Kullanılmış' },
-                      { id: 'vintage', label: '🟣 Vintage & Patina' },
+                      { id: 'az_kullanilmis', label: '🟡 Çok İyi' },
+                      { id: 'vintage', label: '🟣 Vintage' },
                     ].map((tab) => {
                       const isSelected = selectedCondition === tab.id;
                       return (
                         <button
                           key={tab.id}
                           onClick={() => setSelectedCondition(tab.id as ConditionKey | 'all')}
-                          className={`px-3 py-1.5 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer font-semibold ${
                             isSelected
                               ? 'bg-stone-900 text-white font-bold shadow-xs'
-                              : 'bg-white hover:bg-stone-50 text-stone-700 border border-[#E5DDD1] hover:border-[#9E4424] hover:text-[#9E4424]'
+                              : 'bg-white hover:bg-stone-50 text-stone-700 border border-[#E5DDD1] hover:border-[#9E4424]'
                           }`}
                         >
                           {tab.label}
@@ -1068,7 +931,7 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Ürünler Izgarası: Mobil 2-kolon, Masaüstü 3 veya 4 kolon (TÜM LİSTELEME) */}
+                {/* Ürünler Izgarası: Mobil 2-kolon, Masaüstü 3 veya 4 kolon (CANLI E-TİCARET LİSTESİ) */}
                 <div className={`grid grid-cols-2 ${
                   desktopCols === 3 ? 'md:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'
                 } gap-3 sm:gap-6`}>
@@ -1087,23 +950,86 @@ export default function App() {
                 </div>
 
                 {filteredProducts.length === 0 && (
-                  <div className="text-center py-16 bg-white rounded-3xl border border-stone-200 p-6 space-y-2">
-                    <p className="text-sm font-semibold text-stone-700">Seçilen filtrede henüz ürün bulunmuyor.</p>
+                  <div className="text-center py-16 bg-white rounded-3xl border border-stone-200 p-6 space-y-3">
+                    <p className="text-sm font-semibold text-stone-700">Seçilen filtrede şu an ürün bulunmuyor.</p>
                     <button
                       onClick={() => {
                         setStandardFilters((prev) => ({ ...prev, category: 'all' }));
                         setSelectedCondition('all');
                       }}
-                      className="px-4 py-2 bg-[#9E4424] text-white text-xs font-bold rounded-xl cursor-pointer"
+                      className="px-5 py-2.5 bg-[#9E4424] text-white text-xs font-bold rounded-xl cursor-pointer hover:bg-[#85361A] transition-colors"
                     >
-                      Filtreleri Temizle
+                      Tüm Filtreleri Temizle
                     </button>
                   </div>
                 )}
               </div>
+
+              {/* 4. "BUNU ARIYORUM" CANLI TALEP MASASI (VİTRİNİN ALTINDA AKICI GEÇİŞ) */}
+              <section className="bg-white rounded-3xl p-5 sm:p-7 border border-[#E8E2D8] shadow-2xs space-y-4 mt-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-black uppercase tracking-wider text-[#9E4424] bg-[#FAF3E8] px-2.5 py-0.5 rounded-full border border-[#EBD6C3]">
+                        Bunu Arıyorum
+                      </span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-xs font-bold text-emerald-700">Tersine Pazar Masası</span>
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-serif font-black text-stone-900">
+                      Aradığınız eşyayı bulamadınız mı? İlan açın, elinde olanlar teklif versin
+                    </h3>
+                  </div>
+
+                  <button
+                    onClick={() => setActiveTab('wanted')}
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#9E4424] hover:text-[#85361A] bg-[#FAF4ED] hover:bg-[#F4ECE0] border border-[#E7D7C1] px-4 py-2.5 rounded-full transition-all cursor-pointer shadow-2xs shrink-0"
+                  >
+                    <span>Tüm Talepleri Gör & İlan Aç</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {/* 3 Örnek Talep Kartı */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                  {wantedItems.slice(0, 3).map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => setActiveTab('wanted')}
+                      className="p-3.5 rounded-2xl border border-[#EFE8DD] bg-[#FAF8F5] hover:bg-[#FAF4ED] hover:border-[#DFCBB6] transition-all cursor-pointer group flex flex-col justify-between"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] text-stone-400">
+                          <span className="font-semibold text-[#8C3F23]">{item.categoryLabel}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-white border border-[#EAE4D9] text-stone-600 font-bold">
+                            {item.offersCount} Teklif
+                          </span>
+                        </div>
+                        <h4 className="font-serif font-bold text-stone-900 text-sm group-hover:text-[#9E4424] transition-colors line-clamp-1">
+                          {item.title}
+                        </h4>
+                        <p className="text-xs text-stone-600 line-clamp-2 italic">
+                          "{item.storyWhy}"
+                        </p>
+                      </div>
+
+                      <div className="mt-3 pt-2.5 border-t border-[#EDE5D8] flex items-center justify-between text-xs">
+                        <div>
+                          <span className="text-[10px] text-stone-400 block">Hedef Bütçe:</span>
+                          <span className="font-extrabold text-stone-900">
+                            {item.targetBudgetMin.toLocaleString('tr-TR')} - {item.targetBudgetMax.toLocaleString('tr-TR')} TL
+                          </span>
+                        </div>
+                        <span className="font-bold text-[#9E4424] text-[11px] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                          <span>Bende Var!</span>
+                          <ChevronRight className="w-3 h-3" />
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
             </div>
-
-
 
             {/* ========================================================= */}
             {/* C. KULLANICININ İSTEDİĞİ GÖRSEL EN ALT KISIM (HomeBottomSection) */}

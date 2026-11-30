@@ -35,12 +35,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   // Dynamic frame color based on condition as requested by UVP & Strategy
   const frameBorderClass = isHighlighted
     ? `${theme.borderClass} ring-3 ${theme.borderClass.replace('border-', 'ring-')}/40 shadow-md`
-    : `${theme.borderClass} border-2 hover:shadow-md hover:ring-2 hover:${theme.borderClass.replace('border-', 'ring-')}/25`;
+    : `${theme.borderClass} border-2 hover:shadow-lg hover:border-[#9E4424]`;
 
   return (
     <article
       id={`product-card-${product.id}`}
-      className={`bg-white rounded-2xl ${frameBorderClass} transition-all duration-300 overflow-hidden flex flex-col group relative`}
+      className={`bg-white rounded-2xl ${frameBorderClass} transition-all duration-300 overflow-hidden flex flex-col group relative shadow-2xs`}
     >
       {/* Product Image Stage */}
       <div
@@ -51,22 +51,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           src={product.images[0]}
           alt={product.title}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500 ease-out"
+          className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
           loading="lazy"
         />
 
         {/* Top-Left: Condition Color Pill & Story Era Seal */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1 items-start z-10 max-w-[calc(100%-42px)]">
+        <div className="absolute top-2 left-2 flex flex-col gap-1 items-start z-10 max-w-[calc(100%-48px)]">
           <span
-            className={`text-[9px] sm:text-[10px] font-bold tracking-tight px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full ${theme.badgeBgClass} ${theme.badgeTextClass} border ${theme.badgeBorderClass} shadow-xs flex items-center gap-1 sm:gap-1.5 backdrop-blur-xs truncate max-w-full`}
+            className={`text-[10px] sm:text-xs font-bold tracking-tight px-2.5 py-1 rounded-full ${theme.badgeBgClass} ${theme.badgeTextClass} border ${theme.badgeBorderClass} shadow-xs flex items-center gap-1.5 backdrop-blur-xs truncate max-w-full`}
           >
-            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 animate-pulse" style={{ backgroundColor: theme.hexColor }} />
+            <span className="w-2 h-2 rounded-full shrink-0 animate-pulse" style={{ backgroundColor: theme.hexColor }} />
             <span className="truncate">{theme.label}</span>
           </span>
 
           {product.story && (
-            <span className="text-[9px] sm:text-[10px] font-medium tracking-tight px-1.5 py-0.5 sm:px-2 rounded-full bg-[#1C1917]/80 backdrop-blur-xs text-[#F5EDE1] border border-white/20 flex items-center gap-1 shadow-xs truncate max-w-full">
-              <Feather className="w-2.5 h-2.5 text-[#E69C24] shrink-0" />
+            <span className="text-[9px] sm:text-[11px] font-semibold tracking-tight px-2 py-0.5 rounded-full bg-[#1C1917]/85 backdrop-blur-xs text-[#F5EDE1] border border-white/20 flex items-center gap-1 shadow-xs truncate max-w-full">
+              <Feather className="w-3 h-3 text-[#E69C24] shrink-0" />
               <span className="truncate">{product.story.eraOrYear}</span>
             </span>
           )}
@@ -78,86 +78,83 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             e.stopPropagation();
             onToggleFavorite(product.id);
           }}
-          className={`absolute top-2 right-2 p-1.5 sm:p-2 rounded-full backdrop-blur-md transition-all shadow-xs z-20 cursor-pointer active:scale-90 ${
+          className={`absolute top-2 right-2 p-2 sm:p-2.5 rounded-full backdrop-blur-md transition-all shadow-sm z-20 cursor-pointer active:scale-90 ${
             isFavorite
-              ? 'bg-white text-rose-500'
+              ? 'bg-white text-rose-500 ring-2 ring-rose-200'
               : 'bg-white/90 text-stone-600 hover:bg-white hover:text-stone-900'
           }`}
           aria-label={isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}
         >
-          <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isFavorite ? 'fill-rose-500 stroke-rose-500' : 'stroke-[2]'}`} />
+          <Heart className={`w-4 h-4 ${isFavorite ? 'fill-rose-500 stroke-rose-500' : 'stroke-[2]'}`} />
         </button>
 
         {/* Bottom Bar on Image: Eco Savings & Size */}
-        <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between text-[9px] sm:text-[10px] bg-white/95 backdrop-blur-md text-stone-800 px-2 py-0.5 sm:py-1 rounded-lg border border-stone-200/80 shadow-2xs">
-          <span className="flex items-center gap-1 text-emerald-700 font-semibold truncate">
-            <Leaf className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-600 shrink-0" />
+        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] sm:text-xs bg-white/95 backdrop-blur-md text-stone-800 px-2.5 py-1 rounded-xl border border-stone-200/90 shadow-2xs">
+          <span className="flex items-center gap-1 text-emerald-800 font-bold truncate">
+            <Leaf className="w-3 h-3 text-emerald-600 shrink-0" />
             <span>{product.ecoSavings.co2Kg} kg CO₂</span>
           </span>
           {product.size && (
-            <span className="text-[9px] sm:text-[10px] font-bold text-stone-700 bg-stone-100 px-1 py-0.2 rounded border border-stone-200 shrink-0 ml-1">
-              {product.size}
+            <span className="font-bold text-stone-800 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200 shrink-0 ml-1">
+              Beden: {product.size}
             </span>
           )}
         </div>
       </div>
 
-      {/* Product Content Details (Progressive Disclosure - Cleaned of visual noise) */}
-      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between cursor-pointer" onClick={() => onSelectProduct(product)}>
-        <div>
+      {/* Product Content Details (Crisp E-Commerce Typography) */}
+      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between cursor-pointer" onClick={() => onSelectProduct(product)}>
+        <div className="space-y-1.5">
           {/* Brand & Origin City */}
-          <div className="flex items-center justify-between text-[11px] sm:text-xs text-stone-500 mb-1">
-            <span className="font-bold text-[#8C3F23] tracking-wide uppercase text-[9px] sm:text-[10px] truncate max-w-[65%]">
+          <div className="flex items-center justify-between text-xs text-stone-500">
+            <span className="font-bold text-[#8C3F23] tracking-wider uppercase text-[11px] sm:text-xs truncate max-w-[65%]">
               {product.brand}
             </span>
-            <span className="text-[9px] sm:text-[10px] text-stone-400 flex items-center gap-0.5 truncate max-w-[35%]">
-              <MapPin className="w-2.5 h-2.5 shrink-0" />
+            <span className="text-[11px] sm:text-xs text-stone-500 flex items-center gap-0.5 truncate max-w-[35%]">
+              <MapPin className="w-3 h-3 text-stone-400 shrink-0" />
               <span className="truncate">{product.story ? product.story.originCity.split('→')[0].trim() : product.seller.location.split(',')[0]}</span>
             </span>
           </div>
 
           {/* Title */}
           <h3
-            className="text-[#1C1917] font-medium text-xs sm:text-sm line-clamp-2 group-hover:text-[#9E4424] transition-colors leading-snug font-serif"
+            className="text-stone-900 font-serif font-bold text-xs sm:text-sm line-clamp-2 group-hover:text-[#9E4424] transition-colors leading-snug"
           >
             {product.title}
           </h3>
 
-          {/* Passport / Story Micro Badge */}
+          {/* Passport / Story Badge */}
           {product.story && (
-            <div className="mt-1.5 inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-medium text-[#8C3F23] bg-[#FAF3EB] px-2 py-0.5 rounded-full border border-[#EBD4BF]">
-              <BookOpen className="w-2.5 h-2.5 text-[#9E4424] shrink-0" />
+            <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-[#8C3F23] bg-[#FAF3EB] px-2.5 py-0.5 rounded-full border border-[#EBD4BF]">
+              <BookOpen className="w-3 h-3 text-[#9E4424] shrink-0" />
               <span>Hatıra Pasaportlu</span>
             </div>
           )}
         </div>
 
-        {/* Price & Add to Cart */}
-        <div className="pt-2 sm:pt-3 border-t border-[#F0EBE1] flex items-center justify-between gap-1.5 mt-2">
+        {/* Price & Add to Cart (E-Commerce CTA) */}
+        <div className="pt-3 border-t border-[#F0EBE1] flex items-center justify-between gap-2 mt-3">
           <div className="min-w-0 flex-1">
-            <div className="flex items-baseline gap-1 flex-wrap">
-              <span className="text-sm sm:text-base font-extrabold text-[#1C1917] whitespace-nowrap">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="text-base sm:text-lg font-black text-stone-900 whitespace-nowrap">
                 {product.price.toLocaleString('tr-TR')} TL
               </span>
               {product.originalPrice && (
-                <span className="text-[10px] text-stone-400 line-through whitespace-nowrap">
+                <span className="text-xs text-stone-400 line-through whitespace-nowrap">
                   {product.originalPrice.toLocaleString('tr-TR')} TL
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
               {isFreeShipping ? (
-                <span className="text-[9px] text-emerald-700 font-semibold truncate">
+                <span className="text-[10px] sm:text-[11px] text-emerald-800 font-bold bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
                   Ücretsiz Kargo
                 </span>
               ) : (
-                <span className="text-[9px] text-stone-400 truncate">
+                <span className="text-[10px] sm:text-[11px] text-stone-500 font-medium">
                   +Kargo
                 </span>
               )}
-              <span className="text-[9px] text-stone-500 font-medium truncate">
-                • 1 Adet
-              </span>
             </div>
           </div>
 
@@ -166,11 +163,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               e.stopPropagation();
               onQuickAddToCart(product);
             }}
-            className="p-2 sm:p-2.5 rounded-xl bg-[#2A241F] hover:bg-[#9E4424] active:scale-90 text-white transition-all shadow-2xs shrink-0 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#9E4424] hover:bg-[#85361A] active:scale-90 text-white transition-all shadow-xs flex items-center justify-center shrink-0 cursor-pointer"
             title="Sepete Ekle"
             aria-label="Sepete Ekle"
           >
-            <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
       </div>
