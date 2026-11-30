@@ -28,8 +28,12 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
   handleReset = () => {
     try {
-      localStorage.removeItem('eldevar_products_v12_collectibles');
-      localStorage.removeItem('eldevar_products_v10_perspectives');
+      // Remove only this app's saved state so a bad/stale record cannot
+      // immediately put the application back into the error screen.
+      for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith('eldevar_')) localStorage.removeItem(key);
+      }
     } catch (e) {
       // ignore
     }
@@ -50,6 +54,17 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             <p className="text-xs text-stone-600 leading-relaxed">
               Önbellekte eski bir veri kalmış olabilir. Sayfayı yenileyerek veya aşağıdaki butona tıklayarak hemen devam edebilirsiniz.
             </p>
+            {this.state.error && (
+              <details className="text-left rounded-xl bg-stone-50 border border-stone-200 p-3">
+                <summary className="text-xs font-semibold text-stone-700 cursor-pointer">
+                  Teknik hata ayrıntısı
+                </summary>
+                <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words text-[11px] text-red-800">
+                  {this.state.error.name}: {this.state.error.message}
+                  {this.state.error.stack ? `\n${this.state.error.stack}` : ''}
+                </pre>
+              </details>
+            )}
             <button
               onClick={this.handleReset}
               className="w-full py-3 px-5 bg-[#9E4424] hover:bg-[#85361A] text-white font-bold text-xs rounded-xl shadow-md cursor-pointer transition-all active:scale-95"

@@ -243,6 +243,14 @@ export const AdminProductManagerModal: React.FC<AdminProductManagerModalProps> =
     showToast('📥 eldevar_products.json dosyası indirildi!');
   };
 
+  const handleResetToDefaults = () => {
+    if (!window.confirm('Ürün listesini başlangıç ürünlerine döndürmek istiyor musunuz?')) return;
+    onSaveProducts([...INITIAL_PRODUCTS]);
+    setEditingProduct(null);
+    setIsCreatingNew(false);
+    showToast('Başlangıç ürünleri geri yüklendi.');
+  };
+
   return (
     <div className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-hidden">
       <div className="bg-[#FAF8F5] text-stone-900 w-full max-w-7xl h-[92vh] max-h-[950px] rounded-3xl border border-[#E8DEC8] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Compass, Plus, ShoppingBag, User } from 'lucide-react';
+import { Home, Plus, Search, ShoppingBag, User } from 'lucide-react';
 
 export type TabType = 'home' | 'categories' | 'wanted' | 'favorites' | 'cart' | 'menu';
 
@@ -12,87 +12,31 @@ interface BottomNavProps {
   className?: string;
 }
 
-export const BottomNav: React.FC<BottomNavProps> = ({
-  activeTab,
-  onTabChange,
-  cartCount,
-  onOpenSellerModal,
-  className = '',
-}) => {
+export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onTabChange, cartCount, onOpenSellerModal, className = '' }) => {
+  const navItem = (tab: TabType, label: string, Icon: React.ElementType) => {
+    const active = activeTab === tab || (tab === 'home' && activeTab === 'categories');
+    return (
+      <button onClick={() => onTabChange(tab)} aria-current={active ? 'page' : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold transition ${active ? 'text-[#8C3F23]' : 'text-stone-500 hover:text-stone-800'}`}>
+        <span className={`grid h-8 w-11 place-items-center rounded-2xl transition ${active ? 'bg-[#F4EBDD]' : ''}`}><Icon className={`h-[19px] w-[19px] ${active ? 'stroke-[2.4]' : 'stroke-[1.8]'}`} /></span>
+        <span className="truncate">{label}</span>
+      </button>
+    );
+  };
+
   return (
-    <nav
-      className={`fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#E8E2D8] text-stone-600 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-safe ${className}`}
-    >
-      <div className="max-w-md mx-auto px-1.5 h-16 flex items-center justify-around relative">
-        {/* 1. Ana Sayfa */}
-        <button
-          onClick={() => onTabChange('home')}
-          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all active:scale-95 cursor-pointer ${
-            activeTab === 'home' ? 'text-[#9E4424] font-bold' : 'text-stone-400 hover:text-stone-700'
-          }`}
-          aria-label="Ana Sayfa"
-        >
-          <Home className={`w-5 h-5 mb-0.5 ${activeTab === 'home' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
-          <span className="text-[10px] tracking-tight leading-none">Ana Sayfa</span>
+    <nav aria-label="Mobil gezinme" className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#E8DEC8] bg-white/95 pb-safe text-stone-600 shadow-[0_-5px_22px_rgba(60,40,24,0.08)] backdrop-blur-xl ${className}`}>
+      <div className="mx-auto flex h-[68px] max-w-lg items-center justify-around px-2">
+        {navItem('home', 'Keşfet', Home)}
+        {navItem('wanted', 'Arıyorum', Search)}
+        <button onClick={onOpenSellerModal} aria-label="Ücretsiz ilan ver" className="-mt-4 flex min-w-0 flex-1 flex-col items-center justify-center gap-1">
+          <span className="grid h-[50px] w-[50px] place-items-center rounded-[18px] bg-[#9E4424] text-white shadow-lg shadow-[#9E4424]/25 ring-4 ring-white transition active:scale-95"><Plus className="h-6 w-6 stroke-[2.5]" /></span>
+          <span className="text-[10px] font-bold text-[#8C3F23]">İlan ver</span>
         </button>
-
-        {/* 2. Keşfet & Vitrin */}
-        <button
-          onClick={() => onTabChange('categories')}
-          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all active:scale-95 cursor-pointer ${
-            activeTab === 'categories' ? 'text-[#9E4424] font-bold' : 'text-stone-400 hover:text-stone-700'
-          }`}
-          aria-label="Kategoriler ve Vitrin"
-        >
-          <Compass className={`w-5 h-5 mb-0.5 ${activeTab === 'categories' ? 'stroke-[2.5] text-[#9E4424]' : 'stroke-[1.8]'}`} />
-          <span className="text-[10px] tracking-tight leading-none">Keşfet</span>
+        <button onClick={() => onTabChange('cart')} aria-current={activeTab === 'cart' ? 'page' : undefined} aria-label="Sepetim" className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold ${activeTab === 'cart' ? 'text-[#8C3F23]' : 'text-stone-500'}`}>
+          <span className={`relative grid h-8 w-11 place-items-center rounded-2xl ${activeTab === 'cart' ? 'bg-[#F4EBDD]' : ''}`}><ShoppingBag className="h-[19px] w-[19px]" />{cartCount > 0 && <span className="absolute right-1 top-0 min-w-4 rounded-full bg-[#9E4424] px-1 text-[9px] font-bold leading-4 text-white">{cartCount}</span>}</span><span>Sepet</span>
         </button>
-
-        {/* 3. CENTER ELEVATED ACTION: + SAT (İlan Ver) */}
-        <button
-          onClick={onOpenSellerModal}
-          className="flex flex-col items-center justify-center -mt-5 flex-1 group transition-all active:scale-90 cursor-pointer"
-          aria-label="Eşya Sat & İlan Ver"
-          title="Ücretsiz İlan Ver"
-        >
-          <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#873418] via-[#9E4424] to-[#C25835] text-white flex items-center justify-center shadow-lg shadow-[#9E4424]/30 ring-3 ring-white group-hover:shadow-xl transition-all">
-            <Plus className="w-6 h-6 stroke-[2.8]" />
-          </div>
-          <span className="text-[10px] font-extrabold text-[#9E4424] mt-0.5 leading-none">
-            Sat
-          </span>
-        </button>
-
-
-        {/* 5. Sepetim */}
-        <button
-          onClick={() => onTabChange('cart')}
-          className={`flex flex-col items-center justify-center py-1 flex-1 relative transition-all active:scale-95 cursor-pointer ${
-            activeTab === 'cart' ? 'text-[#9E4424] font-bold' : 'text-stone-400 hover:text-stone-700'
-          }`}
-          aria-label="Sepetim"
-        >
-          <div className="relative">
-            <ShoppingBag className={`w-5 h-5 mb-0.5 ${activeTab === 'cart' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
-            {cartCount > 0 && (
-              <span className="absolute -top-1 -right-2 bg-[#9E4424] text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white">
-                {cartCount}
-              </span>
-            )}
-          </div>
-          <span className="text-[10px] tracking-tight leading-none">Sepetim</span>
-        </button>
-
-        {/* 6. Hesabım & Dolabım */}
-        <button
-          onClick={() => onTabChange('menu')}
-          className={`flex flex-col items-center justify-center py-1 flex-1 transition-all active:scale-95 cursor-pointer ${
-            activeTab === 'menu' ? 'text-[#9E4424] font-bold' : 'text-stone-400 hover:text-stone-700'
-          }`}
-          aria-label="Hesabım ve Dolabım"
-        >
-          <User className={`w-5 h-5 mb-0.5 ${activeTab === 'menu' ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
-          <span className="text-[10px] tracking-tight leading-none">Hesabım</span>
+        <button onClick={() => onTabChange('menu')} aria-current={activeTab === 'menu' ? 'page' : undefined} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold ${activeTab === 'menu' ? 'text-[#8C3F23]' : 'text-stone-500'}`}>
+          <span className={`grid h-8 w-11 place-items-center rounded-2xl ${activeTab === 'menu' ? 'bg-[#F4EBDD]' : ''}`}><User className="h-[19px] w-[19px]" /></span><span>Hesabım</span>
         </button>
       </div>
     </nav>

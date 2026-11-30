@@ -9,6 +9,7 @@ import { ProductCard } from './ProductCard';
 import { DesktopSidebar } from './DesktopSidebar';
 import { StandardFilters } from './StandardFilterBar';
 import { ConditionKey } from '../utils/conditionTheme';
+import { ConditionFrameSelector } from './ConditionFrameSelector';
 import { SlidersHorizontal, Sparkles, ArrowUpDown, ChevronRight } from 'lucide-react';
 
 interface CategoriesViewProps {
@@ -92,7 +93,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   const activeSubtags = categorySubtags[standardFilters.category] || categorySubtags.all;
 
   return (
-    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-16 space-y-4 sm:space-y-6">
+    <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-5 pb-28 sm:space-y-6 sm:px-7 sm:py-7 sm:pb-16">
       {/* Breadcrumb Navigation & Top Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E8E2D8]">
         <div className="flex items-center gap-2 text-xs text-stone-500 font-sans flex-wrap">
@@ -189,29 +190,8 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
               </div>
             </div>
 
-            {/* Mobile Quick Condition Filter Pills */}
-            <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              {[
-                { id: 'all', label: 'Tüm Kondisyonlar' },
-                { id: 'yeni_gibi', label: 'Kusursuz' },
-                { id: 'az_kullanilmis', label: 'Az Kullanılmış' },
-                { id: 'vintage', label: 'Vintage' },
-              ].map((tab) => {
-                const isSelected = selectedCondition === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => onSelectCondition(tab.id as ConditionKey | 'all')}
-                    className={`px-3 py-1 rounded-full text-[11px] whitespace-nowrap cursor-pointer transition-all ${
-                      isSelected
-                        ? 'bg-stone-900 text-white font-bold shadow-xs'
-                        : 'bg-white text-stone-700 border border-[#E5DDD1] active:bg-stone-50'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+            <div className="lg:hidden">
+              <ConditionFrameSelector selectedCondition={selectedCondition} onSelectCondition={onSelectCondition} conditionCounts={conditionCounts} />
             </div>
 
             {/* Quick subcategory tags */}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   X, Mail, Lock, User, MapPin, Eye, EyeOff, CheckCircle2, 
   ShieldCheck, Sparkles, ArrowRight, Store, AlertCircle, LogIn, UserPlus 
@@ -33,6 +33,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [city, setCity] = useState('');
   const [accountType, setAccountType] = useState<'seller' | 'buyer'>('seller');
   const [agreeTerms, setAgreeTerms] = useState(true);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setMode(initialMode);
+    setError(null);
+    setEmail('');
+    setPassword('');
+    setName('');
+    setCity('');
+    setIsLoading(false);
+    setIsGoogleLoading(false);
+  }, [isOpen, initialMode]);
 
   if (!isOpen) return null;
 

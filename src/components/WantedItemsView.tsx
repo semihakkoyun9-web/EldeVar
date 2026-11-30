@@ -190,101 +190,41 @@ export const WantedItemsView: React.FC<WantedItemsViewProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#FAF8F5] min-h-screen pb-24 text-stone-800">
-      {/* 1. ÜST BİLGİLENDİRME BANNER'I (Sitenin Sıcak ve Uyumlu Renk Paleti) */}
-      <section className="bg-[#FAF5EE] border-b border-[#E8E2D8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-3xl">
-              <h1 className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-[#1C1917] leading-tight">
-                Aradığın ama bulamadığın eşyayı yaz, evinde saklayanlar <span className="text-[#9E4424]">"Bende Var!"</span> desin
-              </h1>
-
-              {/* Sayfa farkını anlatan açıklama */}
-              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-sans">
-                <strong>Bu sayfanın farkı nedir?</strong> Klasik mağazalarda sadece satıştaki ürünleri gezersiniz. 
-                Burada ise <strong>vitrini siz belirlersiniz:</strong> Çocukluğunuzdan kalma bir kasetçaları, tükenmiş bir vintage ceketi veya hatırası olan bir eşyayı arama ilanı olarak açabilir; 
-                elinde bu parçayı saklayan satıcılarla güvenli chat odasında buluşup anında size özel sipariş oluşturabilirsiniz.
-              </p>
-            </div>
-
-            {/* Yeni Talep Açma Butonu */}
-            <div className="w-full lg:w-auto shrink-0 flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={() => setIsCreateModalOpen(true)}
-                className="px-6 py-3.5 rounded-full bg-[#9E4424] hover:bg-[#85361A] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
-              >
-                <Plus className="w-4 h-4 stroke-[3]" />
-                <span>Aradığın Eşyayı İlan Ver</span>
-              </button>
-            </div>
+    <div className="min-h-screen w-full bg-[#FAF8F5] pb-28 text-stone-800 sm:pb-32">
+      <section className="border-b border-[#E8DEC8] bg-[linear-gradient(120deg,#FBF7F0_0%,#F3E7D5_100%)]">
+        <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-7 sm:px-7 sm:py-9 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#DFCBB6] bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-[#8C3F23]"><Search className="h-3.5 w-3.5" /> Nadir parçalar için tersine pazar</span>
+            <h1 className="mt-4 font-serif text-[28px] font-black leading-tight tracking-tight text-[#1C1917] sm:text-4xl">Aradığın parçayı tarif et.<br className="hidden sm:block" /> <span className="text-[#9E4424]">Elinde olanlar sana ulaşsın.</span></h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-stone-600">Modeli, dönemi, bedeni ve bütçeni ekle. Satıcılar gerçek ürün fotoğrafı, kondisyonu ve fiyatıyla teklif göndersin.</p>
           </div>
-
-          {/* DOLANDIRILMA & YANLIŞ ÜRÜN ÖNLEMLERİ: 3 KATMANLI GÜVENCE */}
-          <div className="mt-8 pt-6 border-t border-[#E8E2D8] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            {/* Önlem 1: El Yazılı Doğrulama Kodu */}
-            <div className="p-3.5 rounded-xl bg-white border border-[#E8E2D8] shadow-2xs flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-[#FAF3E8] text-[#9E4424] shrink-0">
-                <Camera className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-bold text-[#1C1917] font-serif text-[13px] flex items-center gap-1.5">
-                  <span>1. El Yazılı Doğrulama Kodu</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#FAF3E8] text-[#9E4424] border border-[#EBD7BF] font-sans font-bold">Zorunlu</span>
-                </h4>
-                <p className="text-stone-600 text-[11px] mt-0.5 leading-snug">
-                  Satıcı teklif verirken sistemin verdiği kodu (#EV-...) bir kâğıda yazıp ürünün yanına koyarak çeker. İnternetten sahte görsel kullanımı imkânsızdır.
-                </p>
-              </div>
-            </div>
-
-            {/* Önlem 2: Emanet Havuz Hesap */}
-            <div className="p-3.5 rounded-xl bg-white border border-[#E8E2D8] shadow-2xs flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-[#FAF3E8] text-[#9E4424] shrink-0">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-bold text-[#1C1917] font-serif text-[13px]">2. %100 Emanet Havuz Hesap</h4>
-                <p className="text-stone-600 text-[11px] mt-0.5 leading-snug">
-                  Chatte fiyatta anlaştığınızda para asla satıcının şahsi hesabına gitmez. EldeVar güvenli havuzunda bloke edilir.
-                </p>
-              </div>
-            </div>
-
-            {/* Önlem 3: 24 Saat Yanlış Ürün İade Garantisi */}
-            <div className="p-3.5 rounded-xl bg-white border border-[#E8E2D8] shadow-2xs flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-[#FAF3E8] text-[#9E4424] shrink-0">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-bold text-[#1C1917] font-serif text-[13px]">3. 24 Saat İade Güvencesi</h4>
-                <p className="text-stone-600 text-[11px] mt-0.5 leading-snug">
-                  Kargoyu teslim aldığınızda chatte konuşulan ürünle gelen ürün farklıysa veya kusurluysa paranız kesintisiz iade edilir.
-                </p>
-              </div>
-            </div>
-          </div>
+          <button onClick={() => setIsCreateModalOpen(true)} className="inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#9E4424] px-6 text-sm font-bold text-white shadow-md shadow-[#9E4424]/15 transition hover:bg-[#85361A] active:scale-[0.98] lg:w-auto"><Plus className="h-5 w-5" /> Arama talebi oluştur <ArrowRight className="h-4 w-4" /></button>
+        </div>
+        <div className="mx-auto flex max-w-[1440px] flex-wrap gap-x-6 gap-y-2 px-4 pb-5 text-xs font-semibold text-stone-600 sm:px-7 sm:pb-6">
+          <span className="inline-flex items-center gap-1.5"><Camera className="h-4 w-4 text-[#9E4424]" /> Fotoğraflı teklif</span>
+          <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#9E4424]" /> Güvenli ödeme akışı</span>
+          <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-[#9E4424]" /> Kondisyon açıkça belirtilir</span>
         </div>
       </section>
 
       {/* 2. ARAMA, FİLTRE VE İLAN LİSTELEME ALANI */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
+      <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-5 sm:px-7 sm:pt-7">
         {/* Arama ve Durum Çubuğu */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#E8E2D8] shadow-2xs">
+        <div className="flex flex-col gap-3 rounded-[20px] border border-[#E8DEC8] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           {/* Arama Input */}
-          <div className="relative w-full md:w-96">
+          <div className="relative w-full sm:max-w-md sm:flex-1">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Aranan eşyaları veya hikâyeleri ara..."
-              className="w-full bg-[#FAF8F5] text-stone-800 text-xs sm:text-sm pl-10 pr-4 py-2.5 rounded-xl border border-[#E4DDCF] focus:outline-none focus:border-[#9E4424] focus:ring-1 focus:ring-[#9E4424] transition-all"
+              className="h-11 w-full rounded-xl border border-[#E8DEC8] bg-[#FAF8F5] pl-10 pr-4 text-xs text-stone-800 outline-none transition focus:border-[#9E4424] focus:ring-2 focus:ring-[#9E4424]/10 sm:text-sm"
             />
           </div>
 
           {/* Durum Filtresi */}
-          <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto no-scrollbar">
+          <div className="no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto sm:w-auto">
             <button
               onClick={() => setSelectedFilterStatus('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
@@ -355,19 +295,19 @@ export const WantedItemsView: React.FC<WantedItemsViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:gap-5">
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
+                className="group flex flex-col justify-between overflow-hidden rounded-[22px] border border-[#E8DEC8] bg-white shadow-[0_2px_8px_rgba(44,32,24,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(44,32,24,0.10)]"
               >
                 <div>
                   {/* Görsel Alanı (Örnek Referans Fotoğraflar) */}
-                  <div className="relative aspect-4/3 bg-stone-100 overflow-hidden">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#F3EEE6]">
                     <img
                       src={item.sampleImages[0]}
                       alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
                       referrerPolicy="no-referrer"
                     />
 
@@ -401,7 +341,7 @@ export const WantedItemsView: React.FC<WantedItemsViewProps> = ({
                   </div>
 
                   {/* İçerik Alanı */}
-                  <div className="p-5 space-y-3.5">
+                  <div className="space-y-3 p-4 sm:p-5">
                     {/* Alıcı Profili ve Zaman */}
                     <div className="flex items-center justify-between pb-2 border-b border-stone-100">
                       <div className="flex items-center gap-2">
@@ -446,12 +386,12 @@ export const WantedItemsView: React.FC<WantedItemsViewProps> = ({
                 </div>
 
                 {/* Alt Aksiyon: Sade 'Bende Var!' Butonu (Kullanıcı İsteği) */}
-                <div className="p-5 pt-0">
+                <div className="px-4 pb-4 sm:px-5 sm:pb-5">
                   <button
                     onClick={() => handleOpenChat(item)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#9E4424] hover:bg-[#85361A] text-white font-bold text-xs sm:text-sm flex items-center justify-center shadow-2xs hover:shadow-md transition-all active:scale-95 cursor-pointer"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#9E4424] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#85361A] active:scale-[0.99] sm:text-sm"
                   >
-                    <span>Bende Var!</span>
+                    <span>Bende Var — teklif ver</span><ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>

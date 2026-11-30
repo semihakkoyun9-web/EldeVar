@@ -1,10 +1,5 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React, { useState } from 'react';
-import { Search, Heart, ShoppingBag, Plus, Bell, ChevronDown, BookOpen, Compass, ArrowRight, LogIn } from 'lucide-react';
+import { BookOpen, Heart, Search, ShoppingBag, Bell, Plus, Archive } from 'lucide-react';
 import { ProductCategory, NotificationItem, AuthUser } from '../types';
 import { TabType } from './BottomNav';
 import { EldeVarSeal } from './EldeVarLogo';
@@ -27,389 +22,69 @@ interface DesktopHeaderProps {
   onOpenAuthModal?: () => void;
 }
 
+const categories: { id: ProductCategory | 'all'; label: string }[] = [
+  { id: 'all', label: 'Tüm parçalar' },
+  { id: 'kadin', label: 'Kadın' },
+  { id: 'erkek', label: 'Erkek' },
+  { id: 'ayakkabi', label: 'Ayakkabı' },
+  { id: 'canta_aksesuar', label: 'Aksesuar' },
+  { id: 'elektronik', label: 'Analog & teknoloji' },
+  { id: 'ev_yasam', label: 'Ev & koleksiyon' },
+  { id: 'cocuk', label: 'Çocuk' },
+];
+
 export const DesktopHeader: React.FC<DesktopHeaderProps> = ({
-  searchQuery,
-  onSearchChange,
-  selectedCategory,
-  onSelectCategory,
-  activeTab,
-  onTabChange,
-  favoritesCount,
-  cartCount,
-  cartSubtotal,
-  notifications,
-  onOpenSellerModal,
-  onOpenPassportSample,
-  onOpenMemoryBox,
-  currentUser,
-  onOpenAuthModal,
+  searchQuery, onSearchChange, selectedCategory, onSelectCategory, activeTab, onTabChange,
+  favoritesCount, cartCount, cartSubtotal, notifications, onOpenSellerModal, onOpenPassportSample,
+  onOpenMemoryBox, currentUser, onOpenAuthModal,
 }) => {
+  const unreadCount = notifications.filter((notification) => !notification.read).length;
   const [showNotifications, setShowNotifications] = useState(false);
-  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
-  const quickSearchTags = [
-    'Vintage Ceket',
-    'Analog Fotoğraf',
-    'El Dokuma Kilim',
-    'Pikap & Plak',
-    'Dr. Martens',
-    "Levi's 501",
-    'Burberry Palto',
-  ];
-
-  const mainCategories: Array<{
-    id: ProductCategory;
-    label: string;
-    subcategories: string[];
-  }> = [
-    {
-      id: 'kadin',
-      label: 'Kadın',
-      subcategories: ['Elbise', 'Tişört & Bluz', 'Palto & Kaban', 'Triko Kazak', 'Etek', 'Gömlek', 'Ceket'],
-    },
-    {
-      id: 'erkek',
-      label: 'Erkek',
-      subcategories: ['Deri Bomber Ceket', "Levi's Jean", 'Oxford Gömlek', 'Sweatshirt', 'Kazak & Hırka'],
-    },
-    {
-      id: 'cocuk',
-      label: 'Çocuk',
-      subcategories: ['Salopet Tulum', 'Retro Paten', 'Ahşap Oyuncak', 'Bebek Giysisi', 'Çocuk Ayakkabısı'],
-    },
-    {
-      id: 'ayakkabi',
-      label: 'Ayakkabı',
-      subcategories: ['Dr. Martens Bot', 'Converse Sneaker', 'Deri Loafer & Makosen', 'Topuklu & Klasik'],
-    },
-    {
-      id: 'canta_aksesuar',
-      label: 'Çanta & Aksesuar',
-      subcategories: ['Hakiki Deri Çanta', 'Vakko İpek Fular', 'Kol Saati', 'Güneş Gözlüğü', 'Cüzdan'],
-    },
-    {
-      id: 'elektronik',
-      label: 'Elektronik',
-      subcategories: ['35mm Analog Makine', 'Pikap & Ses Sistemi', 'Sony Kulaklık', 'Kindle E-Kitap', 'Apple Watch'],
-    },
-    {
-      id: 'ev_yasam',
-      label: 'Ev & Yaşam',
-      subcategories: ['El Dokuma Kilim', 'Dual Pikap', 'Pirinç Masa Lambası', 'İskandinav Ahşap Sehpa'],
-    },
-  ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E8E2D8] text-[#1C1917] shadow-xs">
-      {/* 1. ÜST ANA HEADER SATIRI */}
-      <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-6">
-        {/* LOGO: "EldeVar" - E ve V renkleri farklı (#9E4424), Pazaryeri yazısı kaldırıldı */}
-        <div
-          className="shrink-0 cursor-pointer group flex items-center gap-2.5 select-none"
-          onClick={() => {
-            onTabChange('home');
-            onSelectCategory('all');
-          }}
-        >
-          {/* Mühür Amblem (EV Mührü) */}
-          <div className="group-hover:scale-105 group-hover:rotate-1 transition-all duration-200 shrink-0">
-            <EldeVarSeal size={42} />
-          </div>
+    <header className="sticky top-0 z-40 border-b border-[#E8DEC8] bg-[#FAF8F5]/95 text-[#1C1917] shadow-[0_4px_18px_rgba(60,40,24,0.05)] backdrop-blur-xl">
+      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center gap-7 px-7 2xl:px-10">
+        <button onClick={() => { onTabChange('home'); onSelectCategory('all'); }} aria-label="EldeVar ana sayfa" className="flex shrink-0 items-center gap-3 text-left">
+          <EldeVarSeal size={44} />
+          <span><span className="block font-serif text-[25px] font-black leading-6 tracking-tight">EldeVarmı?</span><span className="mt-1 block text-[10px] text-stone-500">Geçmişi olan parçalar, yeni bir hikâye</span></span>
+        </button>
 
-          <div className="flex flex-col">
-            <span className="text-2xl font-serif font-black tracking-tight text-[#1C1917] group-hover:opacity-90 transition-opacity leading-none">
-              EldeVarmı?
-            </span>
-            <span className="text-[10px] text-stone-500 font-sans tracking-tight mt-0.5">
-              Eski hikâyeler yeni sahibiyle canlanıyor
-            </span>
-          </div>
-        </div>
+        <label className="relative mx-auto max-w-[610px] flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-stone-400" />
+          <input value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} placeholder="Vintage ceket, analog makine, plak veya marka ara" className="h-12 w-full rounded-2xl border border-[#E8DEC8] bg-white pl-11 pr-4 text-sm outline-none transition placeholder:text-stone-400 focus:border-[#9E4424] focus:ring-2 focus:ring-[#9E4424]/10" aria-label="Ürün, marka veya hikâye ara" />
+        </label>
 
-        {/* ORTA: ARAMA ÇUBUĞU */}
-        <div className="flex-1 max-w-2xl relative">
-          <div className="relative">
-            <Search className="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Vintage ceket, analog makine, kök boya kilim, pikap veya eşya hatırası ara..."
-              className="w-full bg-[#FAF8F5] text-stone-800 text-xs sm:text-sm pl-11 pr-10 py-2.5 rounded-full border border-[#E4DDCF] focus:outline-none focus:border-[#9E4424] focus:ring-2 focus:ring-[#9E4424]/10 transition-all placeholder:text-stone-400 shadow-2xs"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => onSearchChange('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold"
-                aria-label="Aramayı Temizle"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* SAĞ AKSİYON BUTONLARI: Kompakt, Düzenli & Profil En Sağda */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* 0. Bunu Arıyorum Butonu (Çok Görünür, Prestijli ve Ana Aksiyon) */}
-          <button
-            onClick={() => onTabChange('wanted')}
-            className={`h-9 px-3.5 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-2xs ${
-              activeTab === 'wanted'
-                ? 'bg-[#1C1917] text-white shadow-xs'
-                : 'bg-[#FAF3E8] hover:bg-[#F3E7D5] text-[#9E4424] border-2 border-[#9E4424] hover:border-[#85361A] shadow-2xs'
-            }`}
-            title="Aradığın eşyayı yaz, 'Bende Var' diyenler teklif versin"
-          >
-            <Search className="w-3.5 h-3.5 stroke-[2.8]" />
-            <span>Bunu Arıyorum</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-[#9E4424] text-white text-[9px] font-black uppercase">
-              Yeni
-            </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <button onClick={() => onTabChange('wanted')} className={`inline-flex h-11 items-center gap-2 rounded-2xl px-4 text-sm font-bold transition ${activeTab === 'wanted' ? 'bg-[#82391F] text-white' : 'bg-[#9E4424] text-white shadow-sm hover:bg-[#85361A]'}`}>
+            <Search className="h-4 w-4" /> Arıyorum
+            <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">İstek aç</span>
           </button>
-
-          {/* 1. İlan Ver Butonu */}
-          <button
-            onClick={onOpenSellerModal}
-            className="h-9 px-3.5 rounded-full bg-[#9E4424] hover:bg-[#85361A] text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer"
-            title="Eşya Sat & Hikâye Ekle"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.8]" />
-            <span>İlan Ver</span>
+          <button onClick={onOpenSellerModal} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-[#DFCBB6] bg-white px-4 text-sm font-bold text-[#82391F] transition hover:bg-[#F7EFE5]"><Plus className="h-4 w-4" /> İlan ver</button>
+          <button onClick={() => onTabChange('favorites')} aria-label={`Favoriler (${favoritesCount})`} className="relative grid h-11 w-11 place-items-center rounded-2xl border border-[#E8DEC8] bg-white text-stone-700 hover:text-[#9E4424]"><Heart className="h-[18px] w-[18px]" />{favoritesCount > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-[#9E4424] px-1.5 text-[9px] font-bold leading-4 text-white">{favoritesCount}</span>}</button>
+          <button onClick={() => onTabChange('cart')} aria-label={`Sepet (${cartCount})`} title={`${cartSubtotal.toLocaleString('tr-TR')} TL`} className="relative grid h-11 w-11 place-items-center rounded-2xl border border-[#E8DEC8] bg-white text-stone-700 hover:text-[#9E4424]"><ShoppingBag className="h-[18px] w-[18px]" />{cartCount > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-[#9E4424] px-1.5 text-[9px] font-bold leading-4 text-white">{cartCount}</span>}</button>
+          <button onClick={() => currentUser ? onTabChange('menu') : onOpenAuthModal?.()} aria-label={currentUser ? 'Hesabım' : 'Giriş yap'} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-[#E8DEC8] bg-white px-3 text-sm font-semibold text-stone-700 hover:border-[#CFA98A]">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-[#F3E7D5] text-xs font-bold text-[#82391F]">{currentUser?.name?.[0]?.toLocaleUpperCase('tr-TR') || 'G'}</span>{currentUser?.name?.split(' ')[0] || 'Giriş yap'}
           </button>
-
-          {/* Hatıra Kutusu Butonu */}
-          {onOpenMemoryBox && (
-            <button
-              onClick={onOpenMemoryBox}
-              className="h-9 px-3 rounded-full bg-[#FAF3EB] hover:bg-[#F3E5D3] text-[#8C3F23] border border-[#EBD4BF] font-semibold text-xs flex items-center gap-1.5 shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer"
-              title="Eşya Hatıra Kutusu"
-            >
-              <span>🧳</span>
-              <span>Hatıra Kutusu</span>
-            </button>
-          )}
-
-          {/* 2. Favorilerim (Kompakt Yuvarlak İkon) */}
-          <button
-            onClick={() => onTabChange('favorites')}
-            className={`w-9 h-9 rounded-full border transition-all relative cursor-pointer flex items-center justify-center shadow-2xs ${
-              activeTab === 'favorites'
-                ? 'bg-[#FAF4ED] text-[#9E4424] border-[#EBD6C3] ring-1 ring-[#9E4424]/20'
-                : 'bg-[#FAF8F5] hover:bg-[#F2ECE2] text-stone-700 border-[#E5DDD1]'
-            }`}
-            title="Favorilerim"
-            aria-label="Favorilerim"
-          >
-            <Heart className={`w-4 h-4 ${activeTab === 'favorites' ? 'fill-[#9E4424] text-[#9E4424]' : 'text-stone-600'}`} />
-            {favoritesCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-[#9E4424] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center leading-none ring-2 ring-white">
-                {favoritesCount}
-              </span>
-            )}
-          </button>
-
-          {/* 3. Sepetim (Kompakt Yuvarlak İkon) */}
-          <button
-            onClick={() => onTabChange('cart')}
-            className={`w-9 h-9 rounded-full border transition-all relative cursor-pointer flex items-center justify-center shadow-2xs ${
-              activeTab === 'cart'
-                ? 'bg-[#FAF4ED] text-[#9E4424] border-[#EBD6C3] ring-1 ring-[#9E4424]/20'
-                : 'bg-[#FAF8F5] hover:bg-[#F2ECE2] text-stone-700 border-[#E5DDD1]'
-            }`}
-            title={`Sepetim (${cartSubtotal > 0 ? `${cartSubtotal.toLocaleString('tr-TR')} TL` : 'Boş'})`}
-            aria-label="Sepetim"
-          >
-            <ShoppingBag className={`w-4 h-4 ${activeTab === 'cart' ? 'text-[#9E4424]' : 'text-stone-600'}`} />
-            {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-[#9E4424] text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center leading-none ring-2 ring-white">
-                {cartCount}
-              </span>
-            )}
-          </button>
-
-          {/* 4. Bildirimler Popover (Kompakt Yuvarlak İkon) */}
-          <div className="relative">
-            <button
-              onClick={() => setShowNotifications(!showNotifications)}
-              className={`w-9 h-9 rounded-full border transition-all relative cursor-pointer flex items-center justify-center shadow-2xs ${
-                showNotifications
-                  ? 'bg-[#FAF4ED] text-[#9E4424] border-[#EBD6C3] ring-1 ring-[#9E4424]/20'
-                  : 'bg-[#FAF8F5] hover:bg-[#F2ECE2] text-stone-700 border-[#E5DDD1]'
-              }`}
-              title="Bildirimler"
-              aria-label="Bildirimler"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#9E4424] text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-
-            {showNotifications && (
-              <div className="absolute right-0 mt-2 w-84 bg-white border border-[#E4DDCF] rounded-2xl shadow-xl p-4 z-50 text-stone-800 text-xs">
-                <div className="flex items-center justify-between pb-2.5 border-b border-stone-100 mb-2">
-                  <span className="font-serif font-bold text-stone-900 flex items-center gap-1.5 text-sm">
-                    <Bell className="w-4 h-4 text-[#9E4424]" />
-                    EldeVar Bildirimleri
-                  </span>
-                  <span className="text-[11px] text-stone-500">{notifications.length} bildirim</span>
-                </div>
-
-                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      className={`p-2.5 rounded-xl border transition-colors ${
-                        n.read ? 'bg-[#FAF8F5] border-[#EAE4D9]' : 'bg-[#FDF9F3] border-[#F1DCC9]'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-1 mb-1">
-                        <span className="font-semibold text-stone-900">{n.title}</span>
-                        <span className="text-[10px] text-stone-400">{n.time}</span>
-                      </div>
-                      <p className="text-stone-600 text-[11px] leading-relaxed">{n.message}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-2.5 pt-2 border-t border-stone-100 text-center">
-                  <button
-                    onClick={() => setShowNotifications(false)}
-                    className="text-[#9E4424] hover:underline text-[11px] font-semibold cursor-pointer"
-                  >
-                    Kapat
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 5. Profil / Hesabım / Giriş Yap (EN SAĞDA) */}
-          {currentUser ? (
-            <button
-              onClick={() => onTabChange('menu')}
-              className={`h-9 pl-1 pr-3 rounded-full border transition-all cursor-pointer flex items-center gap-2 text-xs font-semibold shadow-2xs ${
-                activeTab === 'menu'
-                  ? 'bg-[#FAF4ED] text-[#9E4424] border-[#EBD6C3] ring-1 ring-[#9E4424]/20'
-                  : 'bg-[#FAF8F5] hover:bg-[#F2ECE2] text-stone-800 border-[#E5DDD1]'
-              }`}
-              title="Hesabım & Profilim"
-            >
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#2D2620] to-[#1C1917] text-[#FAF4ED] flex items-center justify-center text-[11px] font-serif font-bold shadow-2xs border border-[#44382F] overflow-hidden">
-                {currentUser.avatar ? (
-                  <img src={currentUser.avatar} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  currentUser.name.charAt(0)
-                )}
-              </div>
-              <span>{currentUser.name.split(' ')[0]}</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => {
-                if (onOpenAuthModal) onOpenAuthModal();
-                else onTabChange('menu');
-              }}
-              className="h-9 px-3 rounded-full border border-[#9E4424]/30 bg-[#FAF4ED] hover:bg-[#F4EAE0] text-[#9E4424] font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer"
-              title="Giriş Yap veya Kayıt Ol"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Giriş Yap</span>
-            </button>
-          )}
         </div>
       </div>
 
-      {/* 2. GENİŞ KATEGORİ ÇUBUĞU (Kullanıcının İstediği Geniş Kategori Barı) */}
-      <div className="bg-[#FAF8F5] border-t border-[#EAE4D8] px-6 py-1.5 relative">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <nav className="flex items-center gap-1 sm:gap-2">
-            {/* Geniş Kategoriler: Kadın, Erkek, Çocuk, Ayakkabı, Çanta & Aksesuar, Elektronik, Ev & Yaşam */}
-            {mainCategories.map((cat) => {
-              const isSelected = activeTab === 'categories' && selectedCategory === cat.id;
-              const isHovered = hoveredCategory === cat.id;
-
-              return (
-                <div
-                  key={cat.id}
-                  className="relative group"
-                  onMouseEnter={() => setHoveredCategory(cat.id)}
-                  onMouseLeave={() => setHoveredCategory(null)}
-                >
-                  <button
-                    onClick={() => {
-                      onSelectCategory(cat.id);
-                      onTabChange('categories');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-white text-[#9E4424] shadow-2xs border border-[#E2DBD0]'
-                        : 'text-stone-700 hover:text-[#9E4424] hover:bg-white/80'
-                    }`}
-                  >
-                    <span>{cat.label}</span>
-                    <ChevronDown className="w-3 h-3 text-stone-400 group-hover:rotate-180 transition-transform duration-200" />
-                  </button>
-
-                  {/* Mega Subcategory Dropdown on Hover */}
-                  {isHovered && (
-                    <div className="absolute left-0 top-full mt-1 w-52 bg-white rounded-2xl shadow-xl border border-[#E8E2D8] p-3 z-50 space-y-1 animate-in fade-in-50 duration-150">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-stone-400 px-2 py-1">
-                        {cat.label} Kategorisi
-                      </div>
-                      {cat.subcategories.map((sub, sIdx) => (
-                        <button
-                          key={sIdx}
-                          onClick={() => {
-                            onSelectCategory(cat.id);
-                            onSearchChange(sub);
-                            onTabChange('categories');
-                            setHoveredCategory(null);
-                          }}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-stone-700 hover:bg-[#FAF4ED] hover:text-[#9E4424] transition-colors cursor-pointer"
-                        >
-                          {sub}
-                        </button>
-                      ))}
-                      <div className="pt-2 border-t border-stone-100">
-                        <button
-                          onClick={() => {
-                            onSelectCategory(cat.id);
-                            onSearchChange('');
-                            onTabChange('categories');
-                            setHoveredCategory(null);
-                          }}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#9E4424] hover:underline flex items-center justify-between cursor-pointer"
-                        >
-                          <span>Tümünü Gör</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-
-            {/* Özel 'Kategoriler & Filtreler' Butonu: Kullanıcının İstediği Direkt Sayfaya Gitme Butonu */}
-            <button
-              onClick={() => onTabChange('categories')}
-              className={`ml-2 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                activeTab === 'categories'
-                  ? 'bg-[#9E4424] text-white shadow-2xs'
-                  : 'bg-white text-[#9E4424] border border-[#DFCBB6] hover:bg-[#FAF4ED] shadow-2xs'
-              }`}
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>Tüm Filtreler & Kategoriler</span>
-            </button>
-          </nav>
-
+      <nav aria-label="Ana gezinme" className="border-t border-[#EEE7DC] bg-white/70">
+        <div className="mx-auto flex h-11 max-w-[1440px] items-center justify-between gap-6 px-7 2xl:px-10">
+          <div className="flex min-w-0 items-center gap-1 overflow-x-auto">
+            {categories.map((category) => <button key={category.id} onClick={() => { onSelectCategory(category.id); onTabChange('home'); }} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${selectedCategory === category.id && activeTab !== 'wanted' ? 'bg-[#F1E5D8] text-[#82391F]' : 'text-stone-600 hover:bg-[#F7F2EB] hover:text-[#82391F]'}`}>{category.label}</button>)}
+            <button onClick={() => onTabChange('categories')} className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-[#F7F2EB] hover:text-[#82391F]">Tüm filtreler</button>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button onClick={onOpenPassportSample} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#82391F] hover:bg-[#F7F2EB]"><BookOpen className="h-3.5 w-3.5" /> Hatıra Pasaportu</button>
+            {onOpenMemoryBox && <button onClick={onOpenMemoryBox} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#82391F] hover:bg-[#F7F2EB]"><Archive className="h-3.5 w-3.5" /> Hatıra Kutusu</button>}
+            <div className="relative">
+              <button onClick={() => setShowNotifications((open) => !open)} aria-label={`Bildirimler${unreadCount ? `, ${unreadCount} okunmamış` : ''}`} className="relative grid h-9 w-9 place-items-center rounded-xl border border-[#E8DEC8] bg-white text-stone-600 hover:text-[#9E4424]"><Bell className="h-4 w-4" />{unreadCount > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-[#9E4424] px-1.5 text-[9px] font-bold leading-4 text-white">{unreadCount}</span>}</button>
+              {showNotifications && <div className="absolute right-0 top-11 z-50 w-80 rounded-2xl border border-[#E8DEC8] bg-white p-3 shadow-xl"><strong className="block border-b border-stone-100 px-1 pb-2 font-serif text-sm">Bildirimler</strong><div className="max-h-64 space-y-2 overflow-y-auto pt-2">{notifications.slice(0, 6).map((notification) => <div key={notification.id} className={`rounded-xl p-2.5 text-xs ${notification.read ? 'bg-stone-50' : 'bg-[#FAF3EB]'}`}><div className="flex justify-between gap-2"><b>{notification.title}</b><span className="shrink-0 text-[10px] text-stone-400">{notification.time}</span></div><p className="mt-1 text-stone-600">{notification.message}</p></div>)}{notifications.length === 0 && <p className="py-4 text-center text-xs text-stone-500">Yeni bildirimin yok.</p>}</div></div>}
+            </div>
+            <span className="rounded-full bg-[#F1E5D8] px-3 py-1.5 text-[11px] font-semibold text-[#6B4B37]">Güvenli ve hikâyeli alışveriş</span>
+          </div>
         </div>
-      </div>
+      </nav>
     </header>
   );
 };

@@ -14,7 +14,7 @@ interface HomeBottomSectionProps {
   onSelectBrand: (brand: string) => void;
   onOpenContact?: () => void;
   onOpenFaq?: () => void;
-  onOpenLegal?: () => void;
+  onOpenLegal?: (documentId: string) => void;
   onOpenAdminPasswordModal?: () => void;
 }
 

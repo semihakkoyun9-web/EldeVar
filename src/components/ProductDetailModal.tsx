@@ -187,6 +187,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1917] leading-snug">
                 {product.title}
               </h2>
+              <div className={`rounded-xl border px-3.5 py-3 ${conditionTheme.badgeBgClass} ${conditionTheme.badgeBorderClass}`}>
+                <div className={`flex items-center gap-2 text-xs font-bold ${conditionTheme.badgeTextClass}`}><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: conditionTheme.hexColor }} />{conditionTheme.label} <span className="font-medium opacity-80">· {conditionTheme.sublabel}</span></div>
+                <p className="mt-1 text-[11px] leading-relaxed text-stone-600">{conditionTheme.description} İlanda görünen kontrol maddeleri satıcı beyanıdır; ürünü teslim aldığında bunları doğrulayabilirsin.</p>
+              </div>
 
               {/* Price Row */}
               <div className="mt-3 flex items-baseline gap-3">
@@ -301,6 +305,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <p className="text-xs text-stone-600 leading-relaxed bg-white p-3 rounded-xl border border-[#E4DDCF]">
                   {product.description}
                 </p>
+                {product.sourceUrl && (
+                  <a href={product.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-xs font-semibold text-[#8C3F23] underline decoration-[#D9C3AC] underline-offset-2 hover:text-[#6E2D18]">
+                    Model bilgisi kaynağını gör ↗
+                  </a>
+                )}
               </div>
 
               {/* Seller Card */}
@@ -401,16 +410,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           🏷️ Orijinal Etiketi Mevcut
                         </span>
                       ) : null}
-                      <span className="bg-white text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-200 font-medium">
-                        ✨ Kokusuz & Temizlenmiş
-                      </span>
+                      {product.conditionChecklist?.isCleanAndOdorFree ? (
+                        <span className="bg-white text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-200 font-medium">Temiz ve kokusuz · satıcı beyanı</span>
+                      ) : <span className="bg-white text-stone-600 px-2 py-0.5 rounded-md border border-stone-200 font-medium">Temizlik bilgisi belirtilmemiş</span>}
                       {product.conditionChecklist?.hasFlaws ? (
                         <span className="bg-amber-50 text-amber-900 px-2 py-0.5 rounded-md border border-amber-300 font-bold">
                           ⚠️ Kusur Beyanı: {product.conditionChecklist.flawDetails || 'İlanda belirtildi'}
                         </span>
                       ) : (
                         <span className="bg-white text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-200 font-medium">
-                          🛡️ Leke veya Yırtık Yok
+                          ✓ Bildirilmiş kusur yok
                         </span>
                       )}
                       {product.conditionChecklist?.isRepaired && (

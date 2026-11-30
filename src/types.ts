@@ -20,7 +20,13 @@ export type ProductCondition =
   | 'Vintage & Karakterli'
   | 'Vintage Koleksiyonluk'
   | 'Vintage / Koleksiyonluk'
-  | 'Koleksiyonluk & Çalışır';
+  | 'Koleksiyonluk & Çalışır'
+  | 'Çok İyi (Doğal Patinalı)'
+  | 'Kusursuz (Tüm Tuşlar Aktif)'
+  | 'Çok İyi (Zaman Tutuşu Kusursuz)'
+  | 'Çok Kullanılmış (Doğal Eskitme)'
+  | 'Çok İyi (Karakterli Deri)'
+  | 'Kusursuz (Çiziksiz Mineral Cam)';
 
 export interface ProductVariation {
   id: string;
@@ -55,6 +61,7 @@ export interface Product {
   passportCode?: string;
   description: string;
   images: string[];
+  sourceUrl?: string;
   story?: ProductStory;
   seller: {
     id: string;

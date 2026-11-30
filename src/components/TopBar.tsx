@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Bell, SlidersHorizontal, Heart, X, ShoppingBag } from 'lucide-react';
+import { Bell, Heart, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
 import { ProductCategory, NotificationItem, AuthUser } from '../types';
 import { EldeVarSeal } from './EldeVarLogo';
 
@@ -13,15 +13,26 @@ interface TopBarProps {
   activeStoryFilter?: string | null;
   onClearStoryFilter?: () => void;
   onNavigateHome?: () => void;
-  onOpenSellerModal?: () => void;
   onNavigateFavorites?: () => void;
+  onNavigateCart?: () => void;
   onNavigateMenu?: () => void;
-  onOpenMemoryBox?: () => void;
+  onOpenAuthModal?: () => void;
+  currentUser?: AuthUser | null;
   favoritesCount?: number;
   cartCount?: number;
-  currentUser?: AuthUser | null;
   className?: string;
 }
+
+const categories: { id: ProductCategory | 'all'; label: string }[] = [
+  { id: 'all', label: 'Tümü' },
+  { id: 'kadin', label: 'Kadın' },
+  { id: 'erkek', label: 'Erkek' },
+  { id: 'canta_aksesuar', label: 'Çanta & Aksesuar' },
+  { id: 'ayakkabi', label: 'Ayakkabı' },
+  { id: 'elektronik', label: 'Analog & Teknoloji' },
+  { id: 'ev_yasam', label: 'Ev & Koleksiyon' },
+  { id: 'cocuk', label: 'Çocuk' },
+];
 
 export const TopBar: React.FC<TopBarProps> = ({
   searchQuery,
@@ -34,181 +45,98 @@ export const TopBar: React.FC<TopBarProps> = ({
   onClearStoryFilter,
   onNavigateHome,
   onNavigateFavorites,
+  onNavigateCart,
+  onNavigateMenu,
+  onOpenAuthModal,
+  currentUser,
   favoritesCount = 0,
+  cartCount = 0,
   className = '',
 }) => {
   const [showNotifications, setShowNotifications] = useState(false);
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
-  const quickCategories: { id: ProductCategory | 'all'; label: string; icon: string }[] = [
-    { id: 'all', label: 'Tümü', icon: '✨' },
-    { id: 'kadin', label: 'Kadın', icon: '👗' },
-    { id: 'erkek', label: 'Erkek', icon: '🧥' },
-    { id: 'canta_aksesuar', label: 'Çanta', icon: '👜' },
-    { id: 'ayakkabi', label: 'Ayakkabı', icon: '👟' },
-    { id: 'elektronik', label: 'Teknoloji', icon: '📷' },
-    { id: 'ev_yasam', label: 'Ev & Yaşam', icon: '🏺' },
-    { id: 'cocuk', label: 'Çocuk', icon: '🧸' },
-  ];
+  const unreadCount = notifications.filter((notification) => !notification.read).length;
 
   return (
-    <header className={`sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E8E2D8] text-[#1C1917] shadow-xs pt-safe ${className}`}>
-      {/* 1. ROW: BRAND LOGO & TOP ACTION ICONS (Sleek, uncluttered, no duplicates with BottomNav) */}
-      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-        {/* Brand Logo */}
+    <header className={`sticky top-0 z-40 border-b border-[#E8DEC8] bg-[#FAF8F5]/95 pt-safe text-[#1C1917] shadow-[0_4px_18px_rgba(60,40,24,0.05)] backdrop-blur-xl ${className}`}>
+      <div className="mx-auto flex h-[58px] max-w-7xl items-center justify-between gap-3 px-4">
         <button
-          className="shrink-0 flex items-center gap-2 select-none text-left cursor-pointer active:scale-95 transition-transform"
-          onClick={() => {
-            onSelectCategory('all');
-            onNavigateHome?.();
-          }}
-          aria-label="Ana Sayfaya Git"
+          className="flex min-w-0 items-center gap-2.5 text-left"
+          onClick={() => { onSelectCategory('all'); onClearStoryFilter?.(); onNavigateHome?.(); }}
+          aria-label="EldeVar ana sayfa"
         >
-          <div className="shrink-0">
-            <EldeVarSeal size={32} />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-serif font-black tracking-tight text-[#1C1917] leading-none">
-              EldeVarmı?
-            </span>
-            <span className="text-[9px] text-stone-500 font-sans tracking-tight">
-              Eski hikâyeler yeni sahibiyle
-            </span>
-          </div>
+          <EldeVarSeal size={36} />
+          <span className="min-w-0">
+            <span className="block truncate font-serif text-[20px] font-black leading-5 tracking-tight">EldeVarmı?</span>
+            <span className="mt-0.5 block truncate text-[9px] leading-3 text-stone-500">Vintage • Hikâyeli • Güvenli</span>
+          </span>
         </button>
 
-        {/* Action Buttons: Only Favorites & Notifications (Sell & Profile belong to BottomNav) */}
-        <div className="flex items-center gap-2">
-          {/* Favorites Button */}
+        <div className="flex shrink-0 items-center gap-1.5">
           {onNavigateFavorites && (
-            <button
-              onClick={onNavigateFavorites}
-              className="relative p-2 rounded-full bg-[#FAF8F5] active:bg-[#F2ECE1] border border-[#E4DDCF] text-stone-700 transition-colors cursor-pointer"
-              aria-label="Favorilerim"
-            >
-              <Heart className="w-4 h-4 text-stone-700" />
-              {favoritesCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-rose-500 text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white">
-                  {favoritesCount}
-                </span>
-              )}
+            <button onClick={onNavigateFavorites} aria-label={`Favoriler${favoritesCount ? `, ${favoritesCount} ürün` : ''}`} className="relative grid h-10 w-10 place-items-center rounded-full border border-[#E8DEC8] bg-white text-stone-700 transition hover:border-[#CFA98A] hover:text-[#9E4424]">
+              <Heart className="h-[18px] w-[18px]" />
+              {favoritesCount > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-[#9E4424] px-1 text-[9px] font-bold leading-4 text-white">{favoritesCount}</span>}
             </button>
           )}
-
-          {/* Notifications Button */}
-          <div className="relative">
-            <button
-              onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 rounded-full bg-[#FAF8F5] active:bg-[#F2ECE1] border border-[#E4DDCF] text-stone-700 transition-colors cursor-pointer"
-              aria-label="Bildirimler"
-            >
-              <Bell className="w-4 h-4 text-stone-700" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#9E4424] text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-white">
-                  {unreadCount}
-                </span>
-              )}
+          {onNavigateCart && (
+            <button onClick={onNavigateCart} aria-label={`Sepet${cartCount ? `, ${cartCount} ürün` : ''}`} className="relative grid h-10 w-10 place-items-center rounded-full border border-[#E8DEC8] bg-white text-stone-700 transition hover:border-[#CFA98A] hover:text-[#9E4424]">
+              <ShoppingBag className="h-[18px] w-[18px]" />
+              {cartCount > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-[#9E4424] px-1 text-[9px] font-bold leading-4 text-white">{cartCount}</span>}
             </button>
-
-            {/* Notifications Popover Dropdown */}
+          )}
+          <div className="relative">
+            <button onClick={() => setShowNotifications((open) => !open)} aria-label="Bildirimler" className="relative grid h-10 w-10 place-items-center rounded-full border border-[#E8DEC8] bg-white text-stone-700 transition hover:border-[#CFA98A] hover:text-[#9E4424]">
+              <Bell className="h-[18px] w-[18px]" />
+              {unreadCount > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-[#9E4424] px-1 text-[9px] font-bold leading-4 text-white">{unreadCount}</span>}
+            </button>
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-76 sm:w-84 bg-white border border-[#E4DDCF] rounded-2xl shadow-xl p-3 z-50 text-stone-800 text-xs animate-in fade-in zoom-in-95 duration-150">
-                <div className="flex items-center justify-between pb-2 border-b border-stone-100 mb-2">
-                  <span className="font-serif font-bold text-stone-900 flex items-center gap-1.5 text-xs">
-                    <Bell className="w-3.5 h-3.5 text-[#9E4424]" />
-                    Bildirimler
-                  </span>
-                  <span className="text-[10px] text-stone-500">{notifications.length} bildirim</span>
+              <div className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-[#E8DEC8] bg-white p-4 text-left shadow-xl">
+                <div className="mb-3 flex items-center justify-between border-b border-stone-100 pb-3">
+                  <strong className="font-serif text-base">Bildirimler</strong>
+                  <button onClick={() => setShowNotifications(false)} aria-label="Bildirimleri kapat" className="grid h-8 w-8 place-items-center rounded-full hover:bg-stone-100"><X className="h-4 w-4" /></button>
                 </div>
-
-                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      className={`p-2 rounded-xl border text-[11px] transition-colors ${
-                        n.read ? 'bg-[#FAF8F5] border-[#EAE4D9]' : 'bg-[#FDF9F3] border-[#F1DCC9]'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-1 mb-0.5">
-                        <span className="font-semibold text-stone-900">{n.title}</span>
-                        <span className="text-[9px] text-stone-400 shrink-0">{n.time}</span>
-                      </div>
-                      <p className="text-stone-600 text-[10px] leading-snug">{n.message}</p>
-                    </div>
+                <div className="max-h-64 space-y-2 overflow-y-auto">
+                  {notifications.slice(0, 8).map((notification) => (
+                    <article key={notification.id} className={`rounded-xl border p-3 ${notification.read ? 'border-stone-100 bg-stone-50' : 'border-[#E8DEC8] bg-[#FCF7F1]'}`}>
+                      <div className="flex justify-between gap-3"><strong className="text-xs">{notification.title}</strong><span className="shrink-0 text-[10px] text-stone-400">{notification.time}</span></div>
+                      <p className="mt-1 text-xs leading-relaxed text-stone-600">{notification.message}</p>
+                    </article>
                   ))}
-                </div>
-                <div className="mt-2 pt-2 border-t border-stone-100 text-center">
-                  <button
-                    onClick={() => setShowNotifications(false)}
-                    className="text-[#9E4424] hover:underline text-[11px] font-semibold cursor-pointer"
-                  >
-                    Kapat
-                  </button>
+                  {notifications.length === 0 && <p className="py-5 text-center text-sm text-stone-500">Henüz bildirimin yok.</p>}
                 </div>
               </div>
             )}
           </div>
+          {(onNavigateMenu || onOpenAuthModal) && <button onClick={() => currentUser ? onNavigateMenu?.() : onOpenAuthModal?.()} aria-label={currentUser ? 'Hesabım' : 'Giriş yap'} title={currentUser ? 'Hesabım' : 'Giriş yap'} className="grid h-10 w-10 place-items-center rounded-full border border-[#E8DEC8] bg-[#F3E7D5] text-sm font-bold text-[#80391F]">{currentUser?.name?.[0]?.toLocaleUpperCase('tr-TR') || 'G'}</button>}
         </div>
       </div>
 
-      {/* 2. ROW: FULL-WIDTH LIVE SEARCH BAR + FILTER MODAL BUTTON */}
-      <div className="px-3.5 pb-2.5 flex items-center gap-2">
-        <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 pb-2.5">
+        <label className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
-            type="text"
+            type="search"
             value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Eşya, vintage mont, pikap veya anı ara..."
-            className="w-full bg-[#FAF8F5] text-stone-800 text-xs pl-9 pr-8 py-2 rounded-full border border-[#E4DDCF] focus:outline-none focus:border-[#9E4424] focus:ring-1 focus:ring-[#9E4424] transition-all placeholder:text-stone-400 shadow-2xs"
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder="Vintage ceket, analog makine, pikap ara…"
+            className="h-11 w-full rounded-2xl border border-[#E8DEC8] bg-white pl-10 pr-9 text-[13px] text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#9E4424] focus:ring-2 focus:ring-[#9E4424]/10"
+            aria-label="Ürün, marka veya hikâye ara"
           />
-          {searchQuery && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-0.5 text-xs font-bold cursor-pointer"
-              aria-label="Aramayı Temizle"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Filter Trigger Button */}
-        <button
-          onClick={onOpenCategoriesModal}
-          className="shrink-0 p-2 rounded-full bg-[#FAF5EE] active:bg-[#F0E6D8] text-[#9E4424] border border-[#E7D7C1] shadow-2xs transition-colors cursor-pointer"
-          title="Filtreler ve Kategoriler"
-          aria-label="Filtreleri Aç"
-        >
-          <SlidersHorizontal className="w-4 h-4 text-[#9E4424]" />
+          {searchQuery && <button onClick={() => onSearchChange('')} aria-label="Aramayı temizle" className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400"><X className="h-4 w-4" /></button>}
+        </label>
+        <button onClick={onOpenCategoriesModal} aria-label="Filtreleri aç" className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#E8DEC8] bg-[#F4EBDD] text-[#8C3F23] transition hover:bg-[#EBDCC8]">
+          <SlidersHorizontal className="h-[18px] w-[18px]" />
         </button>
       </div>
 
-      {/* 3. ROW: HORIZONTAL CATEGORY SCROLL PILLS (TOUCH FRIENDLY, NO SCROLLBAR) */}
-      <div className="bg-[#FAF8F5]/80 border-t border-[#EDE7DC] px-3 py-1.5">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth">
-          {quickCategories.map((cat) => {
-            const isActive = selectedCategory === cat.id && !activeStoryFilter;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => {
-                  if (onClearStoryFilter) onClearStoryFilter();
-                  onSelectCategory(cat.id);
-                }}
-                className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-all flex items-center gap-1 shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-[#9E4424] text-white font-bold shadow-xs'
-                    : 'bg-white text-stone-700 border border-[#E2DBD0] active:bg-stone-50'
-                }`}
-              >
-                <span>{cat.icon}</span>
-                <span>{cat.label}</span>
-              </button>
-            );
+      <nav aria-label="Ürün kategorileri" className="border-t border-[#EEE7DC] bg-white/70">
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2">
+          {categories.map((category) => {
+            const active = selectedCategory === category.id && !activeStoryFilter;
+            return <button key={category.id} onClick={() => { onClearStoryFilter?.(); onSelectCategory(category.id); onNavigateHome?.(); }} className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition ${active ? 'bg-[#9E4424] text-white' : 'border border-[#E8DEC8] bg-white text-stone-600 hover:border-[#CFA98A] hover:text-[#8C3F23]'}`}>{category.label}</button>;
           })}
         </div>
-      </div>
+      </nav>
     </header>
   );
 };

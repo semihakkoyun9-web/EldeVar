@@ -1,124 +1,48 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from 'react';
+import { Check, Info } from 'lucide-react';
 import { ConditionKey, CONDITION_THEMES } from '../utils/conditionTheme';
-import { Info, Sparkles } from 'lucide-react';
 
 interface ConditionFrameSelectorProps {
   selectedCondition: ConditionKey | 'all';
-  onSelectCondition: (cond: ConditionKey | 'all') => void;
-  countsByCondition?: Record<ConditionKey, number>;
-  conditionCounts?: Record<ConditionKey | 'all', number>;
+  onSelectCondition: (condition: ConditionKey | 'all') => void;
+  countsByCondition?: Partial<Record<ConditionKey | 'all', number>>;
+  conditionCounts?: Partial<Record<ConditionKey | 'all', number>>;
 }
 
-export const ConditionFrameSelector: React.FC<ConditionFrameSelectorProps> = ({
-  selectedCondition,
-  onSelectCondition,
-  countsByCondition,
-  conditionCounts,
-}) => {
-  const resolvedCounts = conditionCounts || countsByCondition;
-  const conditions: Array<{ key: ConditionKey | 'all'; label: string; dot: string; color: string; desc: string }> = [
-    {
-      key: 'all',
-      label: 'Tüm Kondisyonlar',
-      dot: '✨',
-      color: '#44403C',
-      desc: 'Her eşya kendi kondisyon rengini taşır',
-    },
-    {
-      key: 'yeni_gibi',
-      label: 'Yeni Gibi (Kusursuz)',
-      dot: '🟢',
-      color: '#10B981',
-      desc: 'Yeşil çerçeve • Sıfır ayarında',
-    },
-    {
-      key: 'az_kullanilmis',
-      label: 'Az Kullanılmış (Çok İyi)',
-      dot: '🔵',
-      color: '#3B82F6',
-      desc: 'Mavi çerçeve • Çok temiz',
-    },
-    {
-      key: 'cok_kullanilmis',
-      label: 'Çok Kullanılmış (Yaşanmışlık İzi)',
-      dot: '🟠',
-      color: '#D97706',
-      desc: 'Kehribar çerçeve • Doğal patinalı',
-    },
-    {
-      key: 'vintage',
-      label: 'Vintage (Koleksiyonluk)',
-      dot: '🟤',
-      color: '#9E4424',
-      desc: 'Kiremit çerçeve • Dönem hatırası',
-    },
-  ];
+const frames: { key: ConditionKey; title: string; note: string; status: string; border: string; dot: string }[] = [
+  { key: 'yeni_gibi', title: 'Yeni gibi', note: 'Kusur yok · çok az kullanılmış', status: 'Zümrüt', border: 'border-emerald-500', dot: 'bg-emerald-500' },
+  { key: 'az_kullanilmis', title: 'Az kullanılmış', note: 'Hafif iz · formu korunmuş', status: 'Mavi', border: 'border-blue-500', dot: 'bg-blue-500' },
+  { key: 'cok_kullanilmis', title: 'Patinalı', note: 'Belirgin iz · işlevi kontrol edilmiş', status: 'Kehribar', border: 'border-amber-600', dot: 'bg-amber-600' },
+  { key: 'vintage', title: 'Vintage / koleksiyon', note: 'Dönem parçası · kusur açıkça yazılır', status: 'Bordo', border: 'border-[#9E4424]', dot: 'bg-[#9E4424]' },
+];
 
+export const ConditionFrameSelector: React.FC<ConditionFrameSelectorProps> = ({ selectedCondition, onSelectCondition, countsByCondition, conditionCounts }) => {
+  const counts = conditionCounts || countsByCondition;
   return (
-    <div className="space-y-2.5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-        <div className="flex items-center gap-1.5 font-bold text-[#2A241F]">
-          <span className="text-sm">🎨</span>
-          <span>Kondisyon Çerçeve Renkleri:</span>
-          <span className="text-[11px] font-normal text-stone-500">
-            Seçiminize göre eşyaların çerçeveleri renk değiştirir.
-          </span>
+    <section aria-label="Kondisyona göre filtrele" className="rounded-[24px] border border-[#E8DEC8] bg-white p-4 sm:p-5">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="font-serif text-base font-bold text-[#1C1917]">Kondisyonu çerçevesinden tanı</h3>
+          <p className="mt-1 text-xs text-stone-500">Her ilanda kusurlar ve kullanım izleri ayrıca açıklanır.</p>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-stone-500 font-medium">
-          <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Yeni Gibi</span>
-          <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-blue-500 inline-block" /> Az Kullanılmış</span>
-          <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500 inline-block" /> Çok Kullanılmış</span>
-          <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#9E4424] inline-block" /> Vintage</span>
-        </div>
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF8F5] px-2.5 py-1 text-[10px] font-medium text-stone-500"><Info className="h-3 w-3" /> Renkler kondisyonu anlatır</span>
       </div>
-
-      {/* Buttons */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        {conditions.map((item) => {
-          const isSelected = selectedCondition === item.key;
-          const count =
-            item.key === 'all'
-              ? conditionCounts?.all
-              : (conditionCounts?.[item.key] ?? countsByCondition?.[item.key]);
-
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <button onClick={() => onSelectCondition('all')} aria-pressed={selectedCondition === 'all'} className={`flex min-h-[86px] flex-col justify-between rounded-2xl border p-3 text-left transition ${selectedCondition === 'all' ? 'border-[#9E4424] bg-[#FAF3EB] ring-2 ring-[#9E4424]/10' : 'border-[#EEE7DC] bg-[#FCFBF9] hover:border-[#D9C3AC]'}`}>
+          <span className="text-xs font-bold text-stone-800">Tümü</span><span className="text-[10px] text-stone-500">Her kondisyon</span><span className="text-[10px] font-bold text-[#8C3F23]">{counts?.all ?? '—'} parça</span>
+        </button>
+        {frames.map((frame) => {
+          const theme = CONDITION_THEMES[frame.key];
+          const selected = selectedCondition === frame.key;
           return (
-            <button
-              key={item.key}
-              onClick={() => onSelectCondition(item.key)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 flex items-center gap-2 border shrink-0 cursor-pointer shadow-2xs ${
-                isSelected
-                  ? item.key === 'yeni_gibi'
-                    ? 'bg-emerald-50 text-emerald-900 border-emerald-500 ring-2 ring-emerald-500/30 font-bold'
-                    : item.key === 'az_kullanilmis'
-                    ? 'bg-blue-50 text-blue-900 border-blue-500 ring-2 ring-blue-500/30 font-bold'
-                    : item.key === 'cok_kullanilmis'
-                    ? 'bg-amber-50 text-amber-950 border-amber-500 ring-2 ring-amber-500/30 font-bold'
-                    : item.key === 'vintage'
-                    ? 'bg-[#FAF3EB] text-[#7A3319] border-[#9E4424] ring-2 ring-[#9E4424]/30 font-bold'
-                    : 'bg-[#2A241F] text-white border-[#2A241F] ring-2 ring-stone-900/20 font-bold'
-                  : 'bg-white text-stone-700 border-[#E2DBD0] hover:border-stone-400 hover:bg-[#FAF8F5]'
-              }`}
-            >
-              <span>{item.dot}</span>
-              <span>{item.label}</span>
-              {count !== undefined && (
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                    isSelected ? 'bg-black/10' : 'bg-stone-100 text-stone-600'
-                  }`}
-                >
-                  {count}
-                </span>
-              )}
+            <button key={frame.key} onClick={() => onSelectCondition(frame.key)} aria-pressed={selected} className={`flex min-h-[86px] flex-col justify-between rounded-2xl border-l-[3px] border-y border-r p-3 text-left transition ${frame.border} ${selected ? `${theme.badgeBgClass} ring-2 ring-black/5` : 'border-y-[#EEE7DC] border-r-[#EEE7DC] bg-white hover:bg-[#FCFBF9]'}`}>
+              <span className="flex w-full items-center justify-between gap-1"><span className="text-xs font-bold text-stone-800">{frame.title}</span>{selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#8C3F23]" />}</span>
+              <span className="text-[10px] leading-snug text-stone-500">{frame.note}</span>
+              <span className="flex items-center gap-1.5 text-[10px] font-semibold text-stone-500"><span className={`h-2 w-2 rounded-full ${frame.dot}`} />{frame.status}{counts?.[frame.key] !== undefined && <span className="ml-auto text-stone-400">{counts[frame.key]}</span>}</span>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 };

@@ -35,16 +35,32 @@ import { Product, ProductCategory, CartItem, Coupon, Order, NotificationItem, Us
 import { INITIAL_PRODUCTS, INITIAL_ORDERS, AVAILABLE_COUPONS, STANDARD_SIZES, STANDARD_BRANDS, INITIAL_OFFERS, INITIAL_KEEPSAKES } from './data/mockData';
 import { INITIAL_WANTED_ITEMS } from './data/mockWantedData';
 import { ConditionKey, resolveConditionKey } from './utils/conditionTheme';
-import { Sparkles, X, BookOpen, Feather, LayoutGrid, Grid3X3, ArrowUpDown, Compass, ArrowRight, ChevronRight, Search } from 'lucide-react';
+import { Sparkles, X, BookOpen, Feather, LayoutGrid, Grid3X3, ArrowUpDown, Compass, ArrowRight, ChevronRight, Search, Plus, ShieldCheck, Leaf } from 'lucide-react';
 import { WordPressBridge } from './services/wpBridge';
 
 function getInitialStorage<T>(key: string, fallback: T): T {
   try {
     const item = localStorage.getItem(key);
-    return item ? JSON.parse(item) : fallback;
+    if (!item) return fallback;
+    const parsed: unknown = JSON.parse(item);
+    // Lists are consumed with array methods throughout the app. Ignore stale
+    // values with the wrong top-level shape instead of crashing during render.
+    if (Array.isArray(fallback)) return (Array.isArray(parsed) ? parsed : fallback) as T;
+    return parsed as T;
   } catch {
     return fallback;
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isSavedProduct(value: unknown): value is Product {
+  if (!isRecord(value)) return false;
+  return typeof value.id === 'string' && typeof value.title === 'string' &&
+    typeof value.price === 'number' && Array.isArray(value.images) &&
+    isRecord(value.seller) && isRecord(value.ecoSavings);
 }
 
 function setStorage<T>(key: string, value: T): void {
@@ -64,13 +80,15 @@ export default function App() {
     const saved = getInitialStorage<Product[]>('eldevar_products_v12_collectibles', []);
     if (saved && saved.length > 0) {
       const userCustom = saved.filter(
-        (p) => p.id.startsWith('prod-user-') || p.id.startsWith('custom-deal-')
+        (p) => isSavedProduct(p) &&
+          (p.id.startsWith('prod-user-') || p.id.startsWith('custom-deal-'))
       );
       return [...userCustom, ...INITIAL_PRODUCTS];
     }
     const oldSaved = getInitialStorage<Product[]>('eldevar_products_v10_perspectives', []);
     const userCustomProducts = oldSaved.filter(
-      (p) => p.id.startsWith('prod-user-') || p.id.startsWith('custom-deal-')
+      (p) => isSavedProduct(p) &&
+        (p.id.startsWith('prod-user-') || p.id.startsWith('custom-deal-'))
     );
     return [...userCustomProducts, ...INITIAL_PRODUCTS];
   });
@@ -115,7 +133,15 @@ export default function App() {
 
   // Authenticated Member Account (with LocalStorage)
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() =>
-    getInitialStorage<AuthUser | null>('eldevar_auth_user', DEFAULT_AUTH_USER)
+    (() => {
+      const saved = getInitialStorage<unknown>('eldevar_auth_user', null);
+      const explicitDemoLogin = getInitialStorage<string>('eldevar_auth_user_explicit', '') === '1';
+      if (!isRecord(saved) || typeof saved.email !== 'string' || typeof saved.name !== 'string') return null;
+      // Older builds wrote the demo profile as if it were an active session.
+      // Keep it only when a user explicitly chose a login flow.
+      if (saved.id === DEFAULT_AUTH_USER.id && !explicitDemoLogin) return null;
+      return saved as unknown as AuthUser;
+    })()
   );
   const customerEmail = currentUser?.email || 'misafir@eldevar.com';
   const sellerEmail = currentUser?.email || 'semihakkoyun9@gmail.com';
@@ -126,6 +152,7 @@ export default function App() {
   const [pendingActionAfterAuth, setPendingActionAfterAuth] = useState<(() => void) | null>(null);
 
   const handleLoginSuccess = (user: AuthUser) => {
+    setStorage('eldevar_auth_user_explicit', '1');
     setCurrentUser(user);
     setNotifications((prev) => [
       {
@@ -146,6 +173,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('eldevar_auth_user_explicit');
     setCurrentUser(null);
     setNotifications((prev) => [
       {
@@ -724,7 +752,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1C1917] flex flex-col font-sans selection:bg-[#9E4424]/15 selection:text-[#9E4424]">
       {/* 1A. DESKTOP HEADER (Visible on desktop screens) */}
-      <div className="hidden lg:block">
+      <div className="hidden xl:block">
         <DesktopHeader
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -750,7 +778,7 @@ export default function App() {
       </div>
 
       {/* 1B. MOBILE TOP BAR (Visible on mobile screens) */}
-      <div className="lg:hidden">
+      <div className="xl:hidden">
         <TopBar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -761,13 +789,16 @@ export default function App() {
           notifications={notifications}
           onOpenCategoriesModal={() => setIsCategoriesModalOpen(true)}
           onNavigateHome={() => setActiveTab('home')}
-          onOpenSellerModal={handleOpenSellerModalGuarded}
           onNavigateFavorites={() => setActiveTab('favorites')}
+          onNavigateCart={() => setActiveTab('cart')}
           onNavigateMenu={() => setActiveTab('menu')}
-          onOpenMemoryBox={() => setIsMemoryBoxOpen(true)}
+          onOpenAuthModal={() => {
+            setAuthTriggerReason('general');
+            setIsAuthModalOpen(true);
+          }}
+          currentUser={currentUser}
           favoritesCount={favorites.length}
           cartCount={cartCount}
-          currentUser={currentUser}
         />
       </div>
 
@@ -778,120 +809,50 @@ export default function App() {
             {/* ========================================================= */}
             {/* A. E-COMMERCE ANASAYFA (SADE, HIZLI & ÜRÜN ODAKLI) */}
             {/* ========================================================= */}
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-6 sm:space-y-8">
+            <div className="mx-auto max-w-[1440px] space-y-7 px-4 py-5 pb-28 sm:px-7 sm:py-8 sm:pb-32">
               
-              {/* 1. KOMPAKT & ŞIK E-TİCARET KARŞILAMA BANNERI */}
-              <section className="bg-gradient-to-r from-[#FAF5EE] via-[#FDFBF7] to-[#F5ECE0] rounded-2xl sm:rounded-3xl border border-[#E8DEC8] p-4 sm:p-6 shadow-2xs relative overflow-hidden">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-2 max-w-2xl">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border border-[#E2DBD0] text-[#9E4424] text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-2xs">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#9E4424]" />
-                      <span>Güvenli & Hikâyeli İkinci El Pazaryeri</span>
+              <section className="relative overflow-hidden rounded-[28px] border border-[#E8DEC8] bg-[linear-gradient(120deg,#FBF7F0_0%,#F5EBDD_100%)] p-5 sm:p-8 lg:p-10">
+                <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#D9C3AC]/45 sm:h-80 sm:w-80" />
+                <div className="pointer-events-none absolute -right-3 -top-11 h-48 w-48 rounded-full border border-[#D9C3AC]/45 sm:h-64 sm:w-64" />
+                <div className="relative grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-12">
+                  <div className="max-w-3xl">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#DFCBB6] bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8C3F23] sm:text-xs">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#9E4424]" /> Seçilmiş vintage & koleksiyon parçaları
                     </div>
-
-                    <h1 className="text-xl sm:text-2xl lg:text-3xl font-serif font-black text-[#1C1917] tracking-tight leading-snug">
-                      Eski hikâyeler yeni sahipleriyle canlanıyor
+                    <h1 className="mt-4 max-w-2xl font-serif text-[30px] font-black leading-[1.07] tracking-tight text-[#1C1917] sm:text-4xl lg:text-[52px]">
+                      Aradığın parça, <span className="text-[#9E4424]">bir hikâyeyle</span> burada.
                     </h1>
-                    <p className="text-xs sm:text-sm text-stone-600 font-sans leading-relaxed">
-                      Mum mühürlü hafıza pasaportu ve %100 havuz hesap güvencesiyle seçkin ikinci el & vintage eşyaları keşfedin veya dolabınızdakileri kolayca ilana koyun.
+                    <p className="mt-4 max-w-2xl text-sm leading-6 text-stone-600 sm:text-base sm:leading-7">
+                      Analog makinelerden zamansız tasarımlara; kondisyonu açık, geçmişi anlatılan özel ikinci el parçaları keşfet. Bulamadığın şeyi iste, elinde olanlar sana ulaşsın.
                     </p>
-
-                    {/* 3 Güven Rozeti (Kompakt Mikro Bar) */}
-                    <div className="flex items-center gap-2 sm:gap-3 pt-1 flex-wrap text-[11px] sm:text-xs text-stone-700 font-semibold">
-                      <span className="inline-flex items-center gap-1.5 bg-white/90 px-2.5 py-1 rounded-lg border border-[#E8DACB]">
-                        🛡️ <strong>%100 Güvenli Havuz Hesap</strong>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 bg-white/90 px-2.5 py-1 rounded-lg border border-[#E8DACB]">
-                        📜 <strong>Mum Mühürlü Hatıra Zarfı</strong>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 bg-white/90 px-2.5 py-1 rounded-lg border border-[#E8DACB]">
-                        🍃 <strong>1.850+ kg CO₂ Tasarrufu</strong>
-                      </span>
+                    <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                      <button onClick={() => setActiveTab('wanted')} className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-[#9E4424] px-6 text-sm font-bold text-white shadow-md shadow-[#9E4424]/15 transition hover:bg-[#85361A] active:scale-[0.98]">
+                        <Search className="h-[18px] w-[18px]" /> Bunu Arıyorum <ArrowRight className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => document.getElementById('vitrin-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-[#D8C4AE] bg-white/80 px-6 text-sm font-bold text-stone-700 transition hover:bg-white">
+                        Koleksiyonu keşfet <ChevronRight className="h-4 w-4 text-[#9E4424]" />
+                      </button>
+                    </div>
+                    <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-stone-600">
+                      <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#9E4424]" /> Güvenli ödeme</span>
+                      <span className="inline-flex items-center gap-1.5"><BookOpen className="h-4 w-4 text-[#9E4424]" /> Hatıra Pasaportu</span>
+                      <span className="inline-flex items-center gap-1.5"><Leaf className="h-4 w-4 text-emerald-700" /> Daha uzun ürün ömrü</span>
                     </div>
                   </div>
 
-                  {/* Hızlı Aksiyon Butonları */}
-                  <div className="flex sm:flex-col lg:flex-row items-center gap-2 sm:gap-2.5 shrink-0 pt-2 sm:pt-0">
-                    <button
-                      onClick={handleOpenSellerModalGuarded}
-                      className="flex-1 sm:flex-initial px-5 py-2.5 sm:py-3 rounded-full bg-[#9E4424] hover:bg-[#85361A] text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <Plus className="w-4 h-4 stroke-[2.5]" />
-                      <span>Ücretsiz İlan Ver</span>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveTab('wanted')}
-                      className="flex-1 sm:flex-initial px-4 py-2.5 sm:py-3 rounded-full bg-white hover:bg-stone-50 border border-[#DFCBB6] text-[#8C3F23] font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <Search className="w-4 h-4 text-[#9E4424]" />
-                      <span>Bunu Arıyorum</span>
-                    </button>
-                  </div>
+                  <button onClick={() => setActiveTab('wanted')} className="group relative overflow-hidden rounded-[24px] border border-[#D9C3AC] bg-white p-5 text-left shadow-[0_14px_40px_rgba(89,53,31,0.08)] transition hover:-translate-y-0.5 hover:shadow-lg sm:p-6 lg:max-w-md lg:justify-self-end">
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#F4EBDD] text-[#8C3F23]"><Search className="h-5 w-5" /></span>
+                      <span className="rounded-full bg-[#F7F1E8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8C3F23]">Tersine pazar</span>
+                    </div>
+                    <span className="mt-5 block font-serif text-xl font-bold text-[#1C1917] sm:text-2xl">Listede yok mu?</span>
+                    <span className="mt-2 block text-sm leading-6 text-stone-600">Aradığın model, dönem veya hikâyeyi yaz. Satıcılar ürün ve kondisyon bilgisiyle sana teklif göndersin.</span>
+                    <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#9E4424]">Talep oluştur <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                  </button>
                 </div>
               </section>
 
-              {/* 2. HIZLI E-TİCARET KATEGORİ GEÇİŞLERİ (GİREN KİŞİ ARADIĞINI HEMEN BULSUN) */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-stone-500 px-1">
-                  <span className="font-bold uppercase tracking-wider text-[#9E4424] text-[11px] sm:text-xs">
-                    Kategorilere Göre Keşfet
-                  </span>
-                  <span className="text-[11px] text-stone-500">
-                    {standardFilters.category !== 'all' ? (
-                      <button 
-                        onClick={() => setStandardFilters(prev => ({ ...prev, category: 'all' }))}
-                        className="text-[#9E4424] font-bold hover:underline cursor-pointer"
-                      >
-                        Tüm Kategorileri Göster ({products.length})
-                      </button>
-                    ) : (
-                      `Toplam ${products.length} ürün listeleniyor`
-                    )}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                  {[
-                    { id: 'all', label: 'Tümü', icon: '✨', count: products.length },
-                    { id: 'kadin', label: 'Kadın Giyim', icon: '👗', count: products.filter(p => p.category === 'kadin').length },
-                    { id: 'erkek', label: 'Erkek Giyim', icon: '👔', count: products.filter(p => p.category === 'erkek').length },
-                    { id: 'canta_aksesuar', label: 'Çanta & Aksesuar', icon: '👜', count: products.filter(p => p.category === 'canta_aksesuar').length },
-                    { id: 'ayakkabi', label: 'Ayakkabı', icon: '👟', count: products.filter(p => p.category === 'ayakkabi').length },
-                    { id: 'elektronik', label: 'Teknoloji & Analog', icon: '📷', count: products.filter(p => p.category === 'elektronik').length },
-                    { id: 'ev_yasam', label: 'Ev & Antika', icon: '🛋️', count: products.filter(p => p.category === 'ev_yasam').length },
-                    { id: 'cocuk', label: 'Çocuk & Bebek', icon: '🧸', count: products.filter(p => p.category === 'cocuk').length },
-                  ].map((catItem) => {
-                    const isSelected = standardFilters.category === catItem.id;
-                    return (
-                      <button
-                        key={catItem.id}
-                        onClick={() => {
-                          setStandardFilters((prev) => ({
-                            ...prev,
-                            category: catItem.id as any,
-                          }));
-                        }}
-                        className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
-                          isSelected
-                            ? 'bg-[#9E4424] text-white shadow-xs scale-102'
-                            : 'bg-white hover:bg-[#FAF4ED] text-stone-700 border border-[#E8DEC8] hover:border-[#9E4424]'
-                        }`}
-                      >
-                        <span>{catItem.icon}</span>
-                        <span>{catItem.label}</span>
-                        <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-sans ${
-                          isSelected ? 'bg-white/25 text-white' : 'bg-stone-100 text-stone-600'
-                        }`}>
-                          {catItem.count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 3. VİTRİNDEKİ ÜRÜNLER (DOĞRUDAN İLK EKRANDA GÖRÜNÜR) */}
+              {/* 2. VİTRİNDEKİ ÜRÜNLER (KATEGORİLER ÜST GEZİNMEDE TEK KEZ GÖSTERİLİR) */}
               <div id="vitrin-section" className="space-y-4 pt-1">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E8E2D8]">
                   <div className="flex items-center gap-2">
@@ -904,32 +865,20 @@ export default function App() {
                       {filteredProducts.length} Ürün
                     </span>
                   </div>
+                  <label className="flex h-10 items-center gap-2 self-start rounded-xl border border-[#E8DEC8] bg-white px-3 text-xs font-semibold text-stone-600 sm:self-auto">
+                    <ArrowUpDown className="h-3.5 w-3.5 text-[#9E4424]" />
+                    <span>Sırala</span>
+                    <select value={standardFilters.sortBy} onChange={(event) => setStandardFilters((prev) => ({ ...prev, sortBy: event.target.value as StandardFilters['sortBy'] }))} aria-label="Ürünleri sırala" className="max-w-[140px] bg-transparent text-xs font-bold text-[#1C1917] outline-none">
+                      <option value="newest">En yeni</option>
+                      <option value="price_asc">Fiyat artan</option>
+                      <option value="price_desc">Fiyat azalan</option>
+                      <option value="likes">Popüler</option>
+                    </select>
+                  </label>
 
-                  {/* Kondisyon Çerçeve Hapları */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                    {[
-                      { id: 'all', label: 'Tüm Kondisyonlar' },
-                      { id: 'yeni_gibi', label: '🟢 Kusursuz' },
-                      { id: 'az_kullanilmis', label: '🟡 Çok İyi' },
-                      { id: 'vintage', label: '🟣 Vintage' },
-                    ].map((tab) => {
-                      const isSelected = selectedCondition === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          onClick={() => setSelectedCondition(tab.id as ConditionKey | 'all')}
-                          className={`px-3 py-1.5 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer font-semibold ${
-                            isSelected
-                              ? 'bg-stone-900 text-white font-bold shadow-xs'
-                              : 'bg-white hover:bg-stone-50 text-stone-700 border border-[#E5DDD1] hover:border-[#9E4424]'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
+
+                <ConditionFrameSelector selectedCondition={selectedCondition} onSelectCondition={setSelectedCondition} conditionCounts={conditionCounts} />
 
                 {/* Ürünler Izgarası: Mobil 2-kolon, Masaüstü 3 veya 4 kolon (CANLI E-TİCARET LİSTESİ) */}
                 <div className={`grid grid-cols-2 ${
@@ -1161,7 +1110,7 @@ export default function App() {
         favoritesCount={favorites.length}
         cartCount={cartCount}
         onOpenSellerModal={handleOpenSellerModalGuarded}
-        className="lg:hidden"
+        className="xl:hidden"
       />
 
       {/* 4. KAPSAMLI STANDART KATEGORİ & FİLTRELER MODALI */}
