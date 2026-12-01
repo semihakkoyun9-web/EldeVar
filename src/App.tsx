@@ -31,12 +31,24 @@ import { AuthModal } from './components/AuthModal';
 import { AdminPasswordPromptModal } from './components/AdminPasswordPromptModal';
 import { AdminProductManagerModal } from './components/AdminProductManagerModal';
 
-import { Product, ProductCategory, CartItem, Coupon, Order, NotificationItem, UserPreferences, ProductVariation, WantedItem, WantedOffer, ProductOffer, KeepsakeItem, AuthUser, DEFAULT_AUTH_USER } from './types';
-import { INITIAL_PRODUCTS, INITIAL_ORDERS, AVAILABLE_COUPONS, STANDARD_SIZES, STANDARD_BRANDS, INITIAL_OFFERS, INITIAL_KEEPSAKES } from './data/mockData';
+import { Product, ProductCategory, CartItem, Coupon, Order, NotificationItem, UserPreferences, ProductVariation, WantedItem, WantedOffer, ProductOffer, KeepsakeItem, AuthUser } from './types';
+import { INITIAL_PRODUCTS, AVAILABLE_COUPONS, STANDARD_SIZES, STANDARD_BRANDS, INITIAL_OFFERS, INITIAL_KEEPSAKES } from './data/mockData';
 import { INITIAL_WANTED_ITEMS } from './data/mockWantedData';
 import { ConditionKey, resolveConditionKey } from './utils/conditionTheme';
 import { Sparkles, X, BookOpen, Feather, LayoutGrid, Grid3X3, ArrowUpDown, Compass, ArrowRight, ChevronRight, Search, Plus, ShieldCheck, Leaf } from 'lucide-react';
 import { WordPressBridge } from './services/wpBridge';
+import {
+  fetchFirebaseOrders,
+  fetchFirebaseProducts,
+  fetchFirebaseWantedItems,
+  firebaseAuth,
+  getOrCreateUserProfile,
+  logoutFirebaseUser,
+  onAuthStateChanged,
+  saveFirebaseOrder,
+  saveFirebaseProduct,
+  saveFirebaseWantedItem,
+} from './services/firebase';
 
 function getInitialStorage<T>(key: string, fallback: T): T {
   try {
@@ -131,28 +143,17 @@ export default function App() {
   );
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
 
-  // Authenticated Member Account (with LocalStorage)
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() =>
-    (() => {
-      const saved = getInitialStorage<unknown>('eldevar_auth_user', null);
-      const explicitDemoLogin = getInitialStorage<string>('eldevar_auth_user_explicit', '') === '1';
-      if (!isRecord(saved) || typeof saved.email !== 'string' || typeof saved.name !== 'string') return null;
-      // Older builds wrote the demo profile as if it were an active session.
-      // Keep it only when a user explicitly chose a login flow.
-      if (saved.id === DEFAULT_AUTH_USER.id && !explicitDemoLogin) return null;
-      return saved as unknown as AuthUser;
-    })()
-  );
+  // Firebase Authentication is the source of truth for signed-in accounts.
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const customerEmail = currentUser?.email || 'misafir@eldevar.com';
   const sellerEmail = currentUser?.email || 'semihakkoyun9@gmail.com';
 
   // Auth Modal State
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authTriggerReason, setAuthTriggerReason] = useState<'create_listing' | 'general' | 'offer' | 'memory_box'>('general');
-  const [pendingActionAfterAuth, setPendingActionAfterAuth] = useState<(() => void) | null>(null);
+  const [pendingActionAfterAuth, setPendingActionAfterAuth] = useState<((user: AuthUser) => void) | null>(null);
 
   const handleLoginSuccess = (user: AuthUser) => {
-    setStorage('eldevar_auth_user_explicit', '1');
     setCurrentUser(user);
     setNotifications((prev) => [
       {
@@ -168,12 +169,12 @@ export default function App() {
     if (pendingActionAfterAuth) {
       const act = pendingActionAfterAuth;
       setPendingActionAfterAuth(null);
-      act();
+      act(user);
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('eldevar_auth_user_explicit');
+  const handleLogout = async () => {
+    await logoutFirebaseUser();
     setCurrentUser(null);
     setNotifications((prev) => [
       {
@@ -198,11 +199,24 @@ export default function App() {
     setIsSellerModalOpen(true);
   };
 
-  // Orders History (with LocalStorage - Kural 12: En az 3 test siparişi)
-  const [orders, setOrders] = useState<Order[]>(() => {
-    const saved = getInitialStorage<Order[]>('eldevar_orders', []);
-    return saved && saved.length > 0 ? saved : INITIAL_ORDERS;
-  });
+  // Orders belong to the signed-in Firebase account.
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  useEffect(() => {
+    if (!firebaseAuth) return;
+    return onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
+      if (!firebaseUser) {
+        setCurrentUser(null);
+        setOrders([]);
+        return;
+      }
+      try {
+        setCurrentUser(await getOrCreateUserProfile(firebaseUser));
+      } catch (error) {
+        console.error('Firebase profile could not be loaded:', error);
+      }
+    });
+  }, []);
 
   // Kurumsal & Yasal Modallar (Kural 7, 8 ve Dokan)
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -238,20 +252,18 @@ export default function App() {
   }, [products]);
 
   useEffect(() => {
-    if (currentUser) {
-      setStorage('eldevar_auth_user', currentUser);
-    } else {
-      localStorage.removeItem('eldevar_auth_user');
-    }
-  }, [currentUser]);
-
-  useEffect(() => {
     setStorage('eldevar_cart', cart);
   }, [cart]);
 
   useEffect(() => {
-    setStorage('eldevar_orders', orders);
-  }, [orders]);
+    if (!currentUser) {
+      setOrders([]);
+      return;
+    }
+    fetchFirebaseOrders(currentUser.id)
+      .then(setOrders)
+      .catch((error) => console.error('Firebase orders could not be loaded:', error));
+  }, [currentUser?.id]);
 
   useEffect(() => {
     setStorage('eldevar_favorites', favorites);
@@ -283,6 +295,28 @@ export default function App() {
         }
       });
     }
+    fetchFirebaseProducts()
+      .then((remoteProducts) => {
+        if (remoteProducts?.length) {
+          setProducts((localProducts) => {
+            const merged = new Map(localProducts.map((product) => [product.id, product]));
+            remoteProducts.forEach((product) => merged.set(product.id, product));
+            return [...merged.values()];
+          });
+        }
+      })
+      .catch((error) => console.error('Firebase products could not be loaded:', error));
+    fetchFirebaseWantedItems()
+      .then((remoteWantedItems) => {
+        if (remoteWantedItems?.length) {
+          setWantedItems((localItems) => {
+            const merged = new Map(localItems.map((item) => [item.id, item]));
+            remoteWantedItems.forEach((item) => merged.set(item.id, item));
+            return [...merged.values()];
+          });
+        }
+      })
+      .catch((error) => console.error('Firebase wanted items could not be loaded:', error));
   }, []);
 
   // User Preferences
@@ -319,10 +353,34 @@ export default function App() {
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
   const [isCategoriesModalOpen, setIsCategoriesModalOpen] = useState(false);
 
-  const handleAddWantedItem = (newItem: WantedItem) => {
-    setWantedItems((prev) => [newItem, ...prev]);
-    if (WordPressBridge.isWordPress()) {
-      WordPressBridge.createWantedItem(newItem);
+  const handleAddWantedItem = (newItem: WantedItem, authenticatedUser?: AuthUser) => {
+    const owner = currentUser || authenticatedUser;
+    if (!owner) {
+      setPendingActionAfterAuth(() => (user: AuthUser) => handleAddWantedItem(newItem, user));
+      setIsAuthModalOpen(true);
+      return;
+    }
+    const ownedItem: WantedItem = {
+      ...newItem,
+      buyer: {
+        ...newItem.buyer,
+        id: owner.id,
+        name: owner.name,
+        city: owner.city || newItem.buyer.city,
+      },
+    };
+    setWantedItems((prev) => [ownedItem, ...prev]);
+    saveFirebaseWantedItem(ownedItem, owner.id).catch((error) => {
+      console.error('Firebase wanted item could not be saved:', error);
+      setNotifications((previous) => [{
+        id: `notif-${Date.now()}`,
+        title: 'Arama ilanı kaydedilemedi',
+        message: 'İlan bu tarayıcıda görünüyor ancak Firestore bağlantısı başarısız oldu.',
+        time: 'Şimdi', read: false, type: 'system',
+      }, ...previous]);
+    });
+    if (WordPressBridge.isWordPress() && !firebaseAuth) {
+      WordPressBridge.createWantedItem(ownedItem);
     }
     setNotifications((prev) => [
       {
@@ -494,7 +552,17 @@ export default function App() {
   // Add Product by Seller
   const handleAddVendorProduct = (newProd: Product) => {
     setProducts((prev) => [newProd, ...prev]);
-    if (WordPressBridge.isWordPress()) {
+    if (currentUser) {
+      saveFirebaseProduct(newProd, currentUser.id).catch((error) => {
+        console.error('Firebase product could not be saved:', error);
+        setNotifications((previous) => [{
+          id: `notif-${Date.now()}`,
+          title: 'Ürün kaydedilemedi',
+          message: 'Ürün bu tarayıcıda görünüyor ancak Firestore bağlantısı başarısız oldu.',
+          time: 'Şimdi', read: false, type: 'system',
+        }, ...previous]);
+      });
+    } else if (WordPressBridge.isWordPress()) {
       WordPressBridge.createProduct(newProd);
     }
 
@@ -510,11 +578,21 @@ export default function App() {
   };
 
   // Order Success (Havale/EFT)
-  const handleOrderSuccess = (newOrder: Order) => {
+  const handleOrderSuccess = async (newOrder: Order) => {
     setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
     setAppliedCoupon(null);
-    if (WordPressBridge.isWordPress()) {
+    if (currentUser) {
+      saveFirebaseOrder(newOrder, currentUser.id).catch((error) => {
+        console.error('Firebase order could not be saved:', error);
+        setNotifications((previous) => [{
+          id: `notif-${Date.now()}`,
+          title: 'Sipariş kaydedilemedi',
+          message: 'Sipariş bu tarayıcıda görünüyor ancak Firestore bağlantısı başarısız oldu.',
+          time: 'Şimdi', read: false, type: 'system',
+        }, ...previous]);
+      });
+    } else if (WordPressBridge.isWordPress()) {
       WordPressBridge.createOrder(newOrder);
     }
 
@@ -1208,6 +1286,8 @@ export default function App() {
       <ContactModal
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}
+        profileEmail={WordPressBridge.getSiteInfo().currentUser?.email || currentUser?.email || ''}
+        profileName={WordPressBridge.getSiteInfo().currentUser?.name || currentUser?.name || ''}
       />
 
       {/* 10. SIKÇA SORULAN SORULAR MODALI (Kural 8) */}

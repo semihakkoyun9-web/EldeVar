@@ -6,4 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
+!functions/.env.example
 extracted_*.txt

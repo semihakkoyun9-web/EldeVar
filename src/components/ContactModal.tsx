@@ -1,20 +1,43 @@
-import React, { useState } from 'react';
-import { X, Mail, Phone, MapPin, Send, CheckCircle2, Clock, MessageSquare, Instagram } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, Mail, Phone, MapPin, Send, CheckCircle2, Clock, MessageSquare, Instagram, ShieldCheck, AlertCircle } from 'lucide-react';
 import { WordPressBridge } from '../services/wpBridge';
+import { CONTACT_RECIPIENT_EMAIL, sendContactEmail } from '../services/firebase';
+
+const SUBJECT_LABELS: Record<string, string> = {
+  siparis: 'Sipariş & Kargo Durumu Takibi',
+  satici: 'Dokan Satıcı Başvurusu & İlan Yardımı',
+  iade: 'İade & Cayma Talebi',
+  pasaport: 'Eşya Hafıza Pasaportu Hakkında',
+  oneri: 'Öneri, İş Birliği ve Genel Sorular',
+};
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
+  profileEmail?: string;
+  profileName?: string;
 }
 
-export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose, profileEmail = '', profileName = '' }) => {
+  const [name, setName] = useState(profileName);
+  const [email, setEmail] = useState(profileEmail);
   const [subject, setSubject] = useState('siparis');
   const [message, setMessage] = useState('');
   const [isSent, setIsSent] = useState(false);
+  const [trackingCode, setTrackingCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [activationNotice, setActivationNotice] = useState('');
+  const [draftUrl, setDraftUrl] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setName(profileName);
+    setEmail(profileEmail);
+    setSubmitError('');
+    setActivationNotice('');
+    setDraftUrl('');
+  }, [isOpen, profileEmail, profileName]);
 
   if (!isOpen) return null;
 
@@ -22,12 +45,53 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitError('');
-    const result = await WordPressBridge.sendContactMessage({ name, email, subject, message });
-    setIsSubmitting(false);
-    if (result.success) {
-      setIsSent(true);
-    } else {
-      setSubmitError(result.error || 'E-posta gönderilemedi. Lütfen daha sonra tekrar deneyin.');
+    setActivationNotice('');
+    setDraftUrl('');
+
+    const subjectLabel = SUBJECT_LABELS[subject] || subject;
+
+    try {
+      if (WordPressBridge.isWordPress()) {
+        const result = await WordPressBridge.sendContactMessage({ name, email, subject: subjectLabel, message });
+        if (!result.success) throw new Error(result.error || 'E-posta gönderilemedi.');
+        setTrackingCode(`EV-TALEP-${Math.floor(1000 + Math.random() * 9000)}`);
+        setIsSent(true);
+      } else {
+        const result = await sendContactEmail({
+          name,
+          email,
+          subject,
+          subjectLabel,
+          message,
+        });
+
+        if (result.delivery === 'activation-required') {
+          setActivationNotice(
+            result.activationMessage ||
+              `İlk kez otomatik e-posta gönderimi yapıldığı için ${CONTACT_RECIPIENT_EMAIL} adresine aktivasyon e-postası gönderildi. Gelen kutunuzdan "Activate Form" linkine bir kez tıklayıp tekrar gönderin.`
+          );
+          return;
+        }
+
+        setTrackingCode(result.trackingCode);
+        setIsSent(true);
+      }
+    } catch (error) {
+      if (!WordPressBridge.isWordPress()) {
+        const mailSubject = `[EldeVarMı İletişim] ${subjectLabel}`;
+        const mailBody = `Ad Soyad: ${name}\nGönderen e-posta: ${email}\nKonu: ${subjectLabel}\n\n${message}`;
+        const fallbackUrl = `mailto:${CONTACT_RECIPIENT_EMAIL}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+        setDraftUrl(fallbackUrl);
+        setSubmitError(
+          error instanceof Error
+            ? `${error.message} İnternet bağlantınızı kontrol edip tekrar deneyebilir veya alternatif olarak e-posta uygulamanızla gönderebilirsiniz.`
+            : 'Otomatik e-posta servisine şu anda ulaşılamıyor. Lütfen tekrar deneyin.'
+        );
+      } else {
+        setSubmitError(error instanceof Error ? error.message : 'E-posta gönderilemedi. Lütfen daha sonra tekrar deneyin.');
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -161,13 +225,14 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                   Mesajınız Başarıyla İletildi!
                 </h4>
                 <p className="text-xs text-stone-600 max-w-md leading-relaxed">
-                  Teşekkür ederiz. İlettiğiniz talep <strong>#EV-TALEP-{Math.floor(1000 + Math.random() * 9000)}</strong> takip koduyla destek ekibimize ulaştı. 
-                  Mesajınız <strong>semihakkoyun9@gmail.com</strong> adresine gönderildi. En kısa sürede size dönüş yapacağız.
+                  Teşekkür ederiz. İlettiğiniz talep <strong>#{trackingCode || 'EV-TALEP'}</strong> takip koduyla destek ekibimize ulaştı.
+                  Mesajınız <strong>{CONTACT_RECIPIENT_EMAIL}</strong> adresine otomatik e-posta olarak gönderildi. En kısa sürede <strong>{email}</strong> adresinize dönüş yapacağız.
                 </p>
                 <button
                   onClick={() => {
                     setIsSent(false);
                     setMessage('');
+                    setTrackingCode('');
                   }}
                   className="mt-2 px-5 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold hover:bg-stone-800 transition-all cursor-pointer"
                 >
@@ -176,10 +241,17 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
-                <h4 className="font-serif font-bold text-sm text-[#1C1917] pb-2 border-b border-[#F0EBE1]">
-                  Bize Mesaj Gönderin
-                </h4>
-
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#F0EBE1]">
+                  <h4 className="font-serif font-bold text-sm text-[#1C1917]">
+                    Bize Mesaj Gönderin
+                  </h4>
+                  {profileEmail && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      <ShieldCheck className="w-3 h-3" />
+                      Hesap Doğrulandı
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[11px] font-semibold text-stone-700 block mb-1">
@@ -204,8 +276,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                       required
                       placeholder="adiniz@example.com"
                       value={email}
+                      readOnly={Boolean(profileEmail)}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full text-xs p-2.5 bg-[#FAF8F5] border border-stone-300 rounded-xl focus:outline-none focus:border-[#9E4424] focus:bg-white"
+                      className={`w-full text-xs p-2.5 bg-[#FAF8F5] border border-stone-300 rounded-xl focus:outline-none focus:border-[#9E4424] focus:bg-white ${profileEmail ? 'text-stone-600 cursor-not-allowed' : ''}`}
                     />
                   </div>
                 </div>
@@ -241,9 +314,21 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                   />
                 </div>
 
+                {activationNotice && (
+                  <div role="status" className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <p className="leading-relaxed">{activationNotice}</p>
+                  </div>
+                )}
+
                 {submitError && (
                   <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
-                    {submitError}
+                    {submitError}{' '}
+                    {draftUrl && (
+                      <a href={draftUrl} className="font-semibold underline underline-offset-2">
+                        E-posta uygulaması ile gönder
+                      </a>
+                    )}
                   </p>
                 )}
 

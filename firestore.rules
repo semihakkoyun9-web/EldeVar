@@ -1,0 +1,68 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{userId} {
+      function ownsProfile() {
+        return signedIn() && request.auth.uid == userId;
+      }
+      function validProfile() {
+        return request.resource.data.id == userId
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.isVerified == request.auth.token.email_verified
+          && request.resource.data.role in ['seller', 'buyer', 'collector']
+          && request.resource.data.keys().hasOnly([
+            'id', 'name', 'username', 'email', 'avatar', 'phone', 'city', 'iban',
+            'bio', 'role', 'isVerified', 'memberSince', 'updatedAt'
+          ]);
+      }
+      allow read: if ownsProfile();
+      allow create: if ownsProfile() && validProfile();
+      allow update: if ownsProfile()
+        && validProfile()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'username', 'avatar', 'phone', 'city', 'iban', 'bio', 'role', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /wantedItems/{itemId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow read: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /contactMessages/{messageId} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Function-only rate-limit records. Never expose them to browser clients.
+    match /privateRateLimits/{userId} {
+      allow read, write: if false;
+    }
+  }
+}

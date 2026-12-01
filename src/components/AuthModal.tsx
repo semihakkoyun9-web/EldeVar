@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { 
   X, Mail, Lock, User, MapPin, Eye, EyeOff, CheckCircle2, 
-  ShieldCheck, Sparkles, ArrowRight, Store, AlertCircle, LogIn, UserPlus 
+  ShieldCheck, Store, AlertCircle, LogIn, UserPlus 
 } from 'lucide-react';
-import { AuthUser, DEFAULT_AUTH_USER } from '../types';
+import { AuthUser } from '../types';
+import { getFirebaseErrorMessage, loginWithEmail, loginWithGoogle, registerWithEmail, resetPassword } from '../services/firebase';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -48,7 +49,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!email || !password) {
@@ -57,34 +58,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      // If email matches demo user
-      if (email.toLowerCase().includes('semih')) {
-        onLoginSuccess(DEFAULT_AUTH_USER);
-      } else {
-        const newUser: AuthUser = {
-          id: `usr-${Date.now()}`,
-          name: name || email.split('@')[0],
-          username: email.split('@')[0].toLowerCase(),
-          email: email,
-          avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-          role: accountType,
-          isVerified: true,
-          memberSince: 'Eylül 2026',
-          rating: 5.0,
-          successfulSales: 0,
-          city: city || 'İstanbul',
-          availableBalance: 0,
-          pendingBalance: 0,
-        };
-        onLoginSuccess(newUser);
-      }
+    try {
+      onLoginSuccess(await loginWithEmail(email, password));
       onClose();
-    }, 700);
+    } catch (loginError) {
+      setError(getFirebaseErrorMessage(loginError));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!name || !email || !password) {
@@ -97,63 +81,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      const registeredUser: AuthUser = {
-        id: `usr-${Date.now()}`,
-        name: name,
-        username: email.split('@')[0].toLowerCase(),
-        email: email,
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-        city: city || 'İstanbul',
-        role: accountType,
-        isVerified: true,
-        memberSince: 'Eylül 2026',
-        rating: 5.0,
-        successfulSales: 0,
-        bio: `${accountType === 'seller' ? 'Koleksiyoner & İkinci El Satıcısı' : 'Vintage Sever'}`,
-        availableBalance: 0,
-        pendingBalance: 0,
-      };
-      onLoginSuccess(registeredUser);
+    try {
+      onLoginSuccess(await registerWithEmail(name, email, password, city, accountType));
       onClose();
-    }, 850);
+    } catch (registerError) {
+      setError(getFirebaseErrorMessage(registerError));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     setError(null);
     setIsGoogleLoading(true);
-    setTimeout(() => {
-      setIsGoogleLoading(false);
-      const googleUser: AuthUser = {
-        id: 'usr-google-semih',
-        name: 'Semih Akkoyun',
-        username: 'semihakkoyun',
-        email: 'semihakkoyun9@gmail.com',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-        city: 'Eskişehir / Kadıköy',
-        iban: 'TR12 0001 0090 1234 5678 5001',
-        bio: "90'lar vintage giyim, analog vizörler ve yaşanmışlığı olan eşyalar koleksiyoneri.",
-        role: 'seller',
-        isVerified: true,
-        memberSince: 'Eylül 2024',
-        rating: 4.9,
-        successfulSales: 16,
-        availableBalance: 2420.0,
-        pendingBalance: 570.0,
-      };
-      onLoginSuccess(googleUser);
+    try {
+      onLoginSuccess(await loginWithGoogle());
       onClose();
-    }, 900);
+    } catch (googleError) {
+      setError(getFirebaseErrorMessage(googleError));
+    } finally {
+      setIsGoogleLoading(false);
+    }
   };
 
-  const handleQuickDemoLogin = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      onLoginSuccess(DEFAULT_AUTH_USER);
-      onClose();
-    }, 400);
+  const handlePasswordReset = async () => {
+    setError(null);
+    if (!email) {
+      setError('Şifre sıfırlama bağlantısı için önce e-posta adresinizi yazın.');
+      return;
+    }
+    try {
+      await resetPassword(email);
+      setError('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.');
+    } catch (resetError) {
+      setError(getFirebaseErrorMessage(resetError));
+    }
   };
 
   return (
@@ -296,7 +258,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </label>
                   <button
                     type="button"
-                    onClick={() => alert('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.')}
+                    onClick={handlePasswordReset}
                     className="text-[11px] text-[#9E4424] hover:underline"
                   >
                     Şifremi Unuttum?
@@ -476,18 +438,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </form>
           )}
-
-          {/* Quick Demo Login Option */}
-          <div className="pt-2 border-t border-stone-100 text-center">
-            <button
-              type="button"
-              onClick={handleQuickDemoLogin}
-              className="text-xs font-semibold text-stone-500 hover:text-[#9E4424] flex items-center justify-center gap-1.5 mx-auto py-1.5 px-3 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Hızlı Test Girişi (Semih Akkoyun olarak gir)</span>
-            </button>
-          </div>
 
           {/* Security & Peace of Mind Badge */}
           <div className="pt-2 flex items-center justify-center gap-4 text-[10px] text-stone-400">
