@@ -105,8 +105,57 @@ function eldevar_register_rest_routes() {
             'permission_callback' => '__return_true',
         ),
     ));
+
+    register_rest_route('eldevar/v1', '/contact', array(
+        array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => 'eldevar_api_send_contact',
+            'permission_callback' => '__return_true',
+            'args'                => array(
+                'name'    => array('required' => true, 'sanitize_callback' => 'sanitize_text_field'),
+                'email'   => array('required' => true, 'sanitize_callback' => 'sanitize_email'),
+                'subject' => array('required' => true, 'sanitize_callback' => 'sanitize_text_field'),
+                'message' => array('required' => true, 'sanitize_callback' => 'sanitize_textarea_field'),
+            ),
+        ),
+    ));
 }
 add_action('rest_api_init', 'eldevar_register_rest_routes');
+
+/**
+ * REST: Send contact form message to the site owner.
+ */
+function eldevar_api_send_contact($request) {
+    $params = $request->get_json_params();
+    $name = sanitize_text_field($params['name'] ?? '');
+    $email = sanitize_email($params['email'] ?? '');
+    $subject = sanitize_text_field($params['subject'] ?? '');
+    $message = sanitize_textarea_field($params['message'] ?? '');
+
+    if (!$name || !is_email($email) || !$subject || !$message) {
+        return new WP_Error('invalid_contact_form', __('Lütfen tüm alanları doğru şekilde doldurun.', 'eldevar'), array('status' => 400));
+    }
+
+    // Limit public submissions to 5 per IP per 10 minutes to reduce spam.
+    $ip = sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    $rate_key = 'eldevar_contact_' . md5($ip);
+    $submission_count = (int) get_transient($rate_key);
+    if ($submission_count >= 5) {
+        return new WP_Error('contact_rate_limited', __('Çok sayıda mesaj gönderildi. Lütfen daha sonra tekrar deneyin.', 'eldevar'), array('status' => 429));
+    }
+    set_transient($rate_key, $submission_count + 1, 10 * MINUTE_IN_SECONDS);
+
+    $to = 'semihakkoyun9@gmail.com';
+    $mail_subject = '[EldeVar İletişim] ' . $subject;
+    $mail_body = "Ad Soyad: {$name}\nGönderen e-posta: {$email}\nKonu: {$subject}\n\n{$message}";
+    $headers = array('Reply-To: ' . $name . ' <' . $email . '>');
+
+    if (!wp_mail($to, $mail_subject, $mail_body, $headers)) {
+        return new WP_Error('contact_email_failed', __('E-posta gönderilemedi. Lütfen daha sonra tekrar deneyin.', 'eldevar'), array('status' => 502));
+    }
+
+    return rest_ensure_response(array('success' => true));
+}
 
 /**
  * REST: Get products

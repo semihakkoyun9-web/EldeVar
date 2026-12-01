@@ -93,6 +93,41 @@ export class WordPressBridge {
     }
   }
 
+  public static async sendContactMessage(data: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }): Promise<{ success: boolean; error?: string }> {
+    if (!this.isWordPress() || !this.settings?.restUrl) {
+      return { success: false, error: 'Mesaj göndermek için WordPress bağlantısı gereklidir.' };
+    }
+
+    try {
+      const response = await fetch(`${this.settings.restUrl}eldevar/v1/contact`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(this.settings.nonce ? { 'X-WP-Nonce': this.settings.nonce } : {}),
+        },
+        body: JSON.stringify(data),
+      });
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        return {
+          success: false,
+          error: result?.message || 'E-posta gönderilemedi. Lütfen daha sonra tekrar deneyin.',
+        };
+      }
+
+      return { success: result?.success === true };
+    } catch (err) {
+      console.error('Failed to send contact message:', err);
+      return { success: false, error: 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.' };
+    }
+  }
+
   public static async fetchWantedItems(): Promise<WantedItem[] | null> {
     if (!this.isWordPress() || !this.settings?.restUrl) {
       return null;

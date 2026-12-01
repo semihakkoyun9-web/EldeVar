@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Mail, Phone, MapPin, Send, CheckCircle2, Clock, MessageSquare, Instagram } from 'lucide-react';
+import { WordPressBridge } from '../services/wpBridge';
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -13,22 +14,21 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
   const [message, setMessage] = useState('');
   const [isSent, setIsSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    const subjectLine = `[EldeVar İletişim] ${subject}`;
-    const body = [
-      `Ad Soyad: ${name}`,
-      `Gönderen e-posta: ${email}`,
-      `Konu: ${subject}`,
-      '',
-      message,
-    ].join('\n');
-    window.location.href = `mailto:semihakkoyun9@gmail.com?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(body)}`;
+    setSubmitError('');
+    const result = await WordPressBridge.sendContactMessage({ name, email, subject, message });
     setIsSubmitting(false);
+    if (result.success) {
+      setIsSent(true);
+    } else {
+      setSubmitError(result.error || 'E-posta gönderilemedi. Lütfen daha sonra tekrar deneyin.');
+    }
   };
 
   return (
@@ -162,7 +162,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                 </h4>
                 <p className="text-xs text-stone-600 max-w-md leading-relaxed">
                   Teşekkür ederiz. İlettiğiniz talep <strong>#EV-TALEP-{Math.floor(1000 + Math.random() * 9000)}</strong> takip koduyla destek ekibimize ulaştı. 
-                  En geç 2 saat içinde <strong>{email || 'e-posta adresiniz'}</strong> üzerinden dönüş yapacağız.
+                  Mesajınız <strong>semihakkoyun9@gmail.com</strong> adresine gönderildi. En kısa sürede size dönüş yapacağız.
                 </p>
                 <button
                   onClick={() => {
@@ -240,6 +240,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                     className="w-full text-xs p-2.5 bg-[#FAF8F5] border border-stone-300 rounded-xl focus:outline-none focus:border-[#9E4424] focus:bg-white"
                   />
                 </div>
+
+                {submitError && (
+                  <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
+                    {submitError}
+                  </p>
+                )}
 
                 <div className="pt-2 flex items-center justify-between">
                   <span className="text-[10px] text-stone-400">
