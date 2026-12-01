@@ -19,10 +19,16 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSent(true);
-    }, 600);
+    const subjectLine = `[EldeVar İletişim] ${subject}`;
+    const body = [
+      `Ad Soyad: ${name}`,
+      `Gönderen e-posta: ${email}`,
+      `Konu: ${subject}`,
+      '',
+      message,
+    ].join('\n');
+    window.location.href = `mailto:semihakkoyun9@gmail.com?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(body)}`;
+    setIsSubmitting(false);
   };
 
   return (
@@ -78,8 +84,8 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                   </div>
                   <div>
                     <strong className="block text-stone-900 font-semibold mb-0.5">E-posta</strong>
-                    <a href="mailto:destek@eldevarmi.com" className="text-[#9E4424] hover:underline">
-                      destek@eldevarmi.com
+                    <a href="mailto:semihakkoyun9@gmail.com" className="text-[#9E4424] hover:underline">
+                      semihakkoyun9@gmail.com
                     </a>
                   </div>
                 </div>
